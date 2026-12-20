@@ -91,6 +91,25 @@ redis-cli ping       # Expected output: PONG
 memurai-cli ping     # Expected output: PONG
 ```
 
+### Running Pre-built Images from GHCR (No Local Build)
+
+Pre-built Docker images are published to GitHub Container Registry (`ghcr.io/azakhardev/revgate-*`). To pull and run the latest versions without building locally:
+
+```bash
+
+# Pull the latest images and start the entire platform
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
+
+# Check container status
+docker compose -f docker-compose.prod.yml ps
+
+# Stop containers
+docker compose -f docker-compose.prod.yml down
+```
+
+_(Note: Stop any local PostgreSQL or Redis services occupying ports `5432` or `6379` first.)_
+
 ## Environment Variables
 
 Copy `.env.example` to `.env` in the repository root and fill in the required values before running services that require database or external API access.
