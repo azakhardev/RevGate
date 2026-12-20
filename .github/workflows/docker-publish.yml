@@ -1,6 +1,8 @@
 name: Build & Publish Docker Images
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       service:
@@ -33,11 +35,11 @@ jobs:
 
     steps:
       - name: Checkout repository
-        if: inputs.service == 'all' || inputs.service == matrix.service
+        if: github.event_name == 'release' || inputs.service == 'all' || inputs.service == matrix.service
         uses: actions/checkout@v6
 
       - name: Log in to GHCR
-        if: inputs.service == 'all' || inputs.service == matrix.service
+        if: github.event_name == 'release' || inputs.service == 'all' || inputs.service == matrix.service
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -45,7 +47,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push ${{ matrix.service }}
-        if: inputs.service == 'all' || inputs.service == matrix.service
+        if: github.event_name == 'release' || inputs.service == 'all' || inputs.service == matrix.service
         uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
