@@ -34,7 +34,7 @@ jobs:
     steps:
       - name: Checkout repository
         if: inputs.service == 'all' || inputs.service == matrix.service
-        uses: actions//checkout@v6
+        uses: actions/checkout@v6
 
       - name: Log in to GHCR
         if: inputs.service == 'all' || inputs.service == matrix.service
