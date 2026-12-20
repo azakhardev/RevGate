@@ -1,4 +1,4 @@
-import { Button, Text } from "@artemdev04/design-system";
+import { Button, Label, Text } from "@artemdev04/design-system";
 
 export function HomePage() {
   return (
@@ -11,6 +11,7 @@ export function HomePage() {
       </Text>
 
       <Button className="border-2">Design System Check</Button>
+      <Label>CI-Check</Label>
     </main>
   );
 }
