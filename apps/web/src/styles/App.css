@@ -1,0 +1,10 @@
+@layer theme, base, design-system, components, utilities;
+
+@import "@artemdev04/design-system/style.css" layer(design-system);
+@import "tailwindcss";
+
+@config "@artemdev04/design-system/tailwind.preset";
+@source "@artemdev04/design-system/dist";
+
+@theme {
+}

@@ -1,0 +1,25 @@
+# Environments and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node.js / Frontend / Worker
+node_modules/
+dist/
+*.log
+
+# Java / Spring Boot (Maven)
+target/
+build/
+.gradle/
+*.class
+*.jar
+
+# IDE and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
