@@ -1,4 +1,4 @@
-# AI Code Review Platform
+# RevGate
 
 An open-source, self-hosted platform for automated LLM-powered pull request reviews with a centralized web dashboard.
 
@@ -40,6 +40,55 @@ npm run dev
 
 # Build: npm run build
 
+```
+
+## Infrastructure Setup (PostgreSQL & Redis)
+
+You can run the platform's infrastructure either **locally** on your machine or via **Docker Compose**.
+
+### Option 1: Docker Compose (Recommended)
+
+Run PostgreSQL and Redis in the background while developing the apps natively:
+
+```bash
+# Start only infrastructure (PostgreSQL & Redis)
+docker compose up -d postgres redis
+
+# Check container status
+docker compose ps
+```
+
+To build and run the **entire platform** (`web`, `core`, `worker`, `postgres`, `redis`) in containers:
+
+```bash
+# Stop local PostgreSQL / Redis first if they occupy ports 5432 or 6379
+docker compose up --build -d
+
+# Stop containers
+docker compose down
+```
+
+### Option 2: Local Prerequisites (Without Docker)
+
+If you prefer running the infrastructure directly on your machine instead of using containers, make sure you have the following installed and running:
+
+- **PostgreSQL 16+** listening on port `5432` (or update `POSTGRES_PORT` in `.env`).
+- **Redis 7+** (or a compatible alternative such as **Memurai Developer** on Windows) listening on port `6379`.
+
+_(Note: When switching from local services to Docker Compose, stop your local PostgreSQL and Redis services first to avoid port conflicts on `5432` and `6379`.)_
+
+### Verify Services
+
+```bash
+# PostgreSQL (Docker)
+docker compose exec postgres pg_isready -U postgres
+# Redis (Docker)
+docker compose exec redis redis-cli ping
+
+# Local Redis (Linux/macOS/WSL)
+redis-cli ping       # Expected output: PONG
+# Local Redis (Windows - Memurai)
+memurai-cli ping     # Expected output: PONG
 ```
 
 ## Environment Variables

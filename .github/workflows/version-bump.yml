@@ -1,0 +1,97 @@
+name: Auto Version Bump
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  bump-versions:
+    runs-on: ubuntu-latest
+    # Skip commits created by this workflow to prevent infinite loops
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java (for Maven version bump)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Check changes and bump versions
+        id: bump
+        run: |
+          CHANGED=false
+
+          # Helper: returns "minor" if any commit touching the path contains "feat", else "patch"
+          get_bump_type() {
+            local path=$1
+            local log
+            log=$(git log -n 1 --format="%s" -- "$path")
+            if echo "$log" | grep -qiE "^feat(\(.*\))?!?:|feat"; then
+              echo "minor"
+            else
+              echo "patch"
+            fi
+          }
+
+          # 1. Check apps/web
+          if git diff --name-only HEAD~1 HEAD | grep -q "^apps/web/"; then
+            BUMP=$(get_bump_type "apps/web")
+            echo "Bumping apps/web ($BUMP)"
+            (cd apps/web && npm version "$BUMP" --no-git-tag-version)
+            CHANGED=true
+          fi
+
+          # 2. Check apps/worker
+          if git diff --name-only HEAD~1 HEAD | grep -q "^apps/worker/"; then
+            BUMP=$(get_bump_type "apps/worker")
+            echo "Bumping apps/worker ($BUMP)"
+            (cd apps/worker && npm version "$BUMP" --no-git-tag-version)
+            CHANGED=true
+          fi
+
+          # 3. Check apps/core (Maven pom.xml)
+          if git diff --name-only HEAD~1 HEAD | grep -q "^apps/core/"; then
+            BUMP=$(get_bump_type "apps/core")
+            echo "Bumping apps/core ($BUMP)"
+            CURRENT=$(mvn -f apps/core/pom.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
+            # Strip -SNAPSHOT if present
+            CLEAN_VER=${CURRENT%-SNAPSHOT}
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$CLEAN_VER"
+            if [ "$BUMP" = "minor" ]; then
+              MINOR=$((MINOR + 1))
+              PATCH=0
+            else
+              PATCH=$((PATCH + 1))
+            fi
+            NEW_VER="${MAJOR}.${MINOR}.${PATCH}"
+            mvn -f apps/core/pom.xml versions:set -DnewVersion="$NEW_VER" -DgenerateBackupPoms=false
+            CHANGED=true
+          fi
+
+          echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push bumped versions
+        if: steps.bump.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/package.json apps/web/package-lock.json \
+                  apps/worker/package.json apps/worker/package-lock.json \
+                  apps/core/pom.xml
+          git commit -m "chore(release): bump app versions [skip ci]"
+          git push
