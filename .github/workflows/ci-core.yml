@@ -1,0 +1,42 @@
+name: CI - Core
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/core/**"
+      - ".github/workflows/ci-core.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/core/**"
+      - ".github/workflows/ci-core.yml"
+
+concurrency:
+  group: ci-core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/core
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Make mvnw executable
+        run: chmod +x mvnw
+
+      - name: Build & Test
+        # verify triggers compilation, tests and plugins
+        run: ./mvnw -B verify
