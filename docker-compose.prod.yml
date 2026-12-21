@@ -6,7 +6,7 @@ services:
     container_name: revgate-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-ai_code_review}
+      POSTGRES_DB: ${POSTGRES_DB:-rev_gate}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     ports:
@@ -17,7 +17,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-ai_code_review}",
+          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-rev_gate}",
         ]
       interval: 5s
       timeout: 5s
@@ -47,7 +47,7 @@ services:
       SERVER_PORT: 8080
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB:-ai_code_review}
+      POSTGRES_DB: ${POSTGRES_DB:-rev_gate}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       REDIS_HOST: redis
@@ -57,6 +57,9 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    env_file:
+      - path: ./apps/core/.env
+        required: false
 
   worker:
     image: ghcr.io/azakhardev/revgate-worker:latest
@@ -69,9 +72,13 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
     depends_on:
       redis:
         condition: service_healthy
+    env_file:
+      - path: ./apps/worker/.env
+        required: false
 
   web:
     image: ghcr.io/azakhardev/revgate-web:latest
@@ -81,6 +88,9 @@ services:
       - "${WEB_PORT:-5173}:80"
     depends_on:
       - core
+    env_file:
+      - path: ./apps/web/.env
+        required: false
 
 volumes:
   postgres_data:
