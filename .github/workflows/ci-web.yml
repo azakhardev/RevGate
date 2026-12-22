@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "apps/web/**"
+      - "docs/openapi.json"
       - ".github/workflows/ci-web.yml"
   push:
     branches: [main]
@@ -58,7 +59,8 @@ jobs:
       - name: Test Docker build
         uses: docker/build-push-action@v6
         with:
-          context: apps/web
+          context: .
+          file: apps/web/Dockerfile
           push: false
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web

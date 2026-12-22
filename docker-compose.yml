@@ -95,8 +95,10 @@ services:
     image: revgate-web:latest
     container_name: revgate-web
     build:
-      context: ./apps/web
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-5173}:80"

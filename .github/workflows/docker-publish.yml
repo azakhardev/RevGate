@@ -27,11 +27,14 @@ jobs:
       matrix:
         include:
           - service: web
-            context: apps/web
+            context: .
+            dockerfile: apps/web/Dockerfile
           - service: core
             context: apps/core
+            dockerfile: apps/core/Dockerfile
           - service: worker
             context: apps/worker
+            dockerfile: apps/worker/Dockerfile
 
     steps:
       - name: Checkout repository
@@ -70,6 +73,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
           push: true
           tags: |
             ghcr.io/${{ github.repository_owner }}/revgate-${{ matrix.service }}:latest

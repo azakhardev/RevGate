@@ -31,6 +31,16 @@ RevGate is an open-source, self-hosted monorepo platform for automated LLM-power
 - **Docker images:** Never use `ARG` or `COPY .env` for secrets. All apps must keep `.dockerignore` excluding `.env`, `.env.*`, `node_modules`, `dist`, and `target`.
 - **GitHub Actions:** Every workflow YAML must declare minimal explicit `permissions:` (e.g., `contents: read`).
 
+## Testing Strategy & Token Efficiency
+
+- **Target coverage:** ~70–80% on business logic. Do NOT chase 100% coverage or write exhaustive edge-case suites.
+- **What to test (priorities):**
+  - `apps/core` (JUnit 5 + Mockito): Services, webhook HMAC verification, RBAC rules, DTO mapping, and validation. Skip trivial getters/records/boilerplate controllers.
+  - `apps/worker` (Vitest): DLP sanitization, diff/context building, prompt assembly, two-stage comment filter, and Redis payload parsing. Mock Octokit & LLM calls.
+  - `apps/web` (Vitest): Keep minimal — test only critical user flows, form validation, and complex helper functions. Do NOT snapshot-test static UI or design-system primitives.
+- **Style:** Write concise, readable happy-path + key-failure tests. Group related cases with parameterized tests (`@ParameterizedTest` / `it.each`) instead of copy-pasting boilerplate.
+- **Do NOT** generate tests automatically unless explicitly asked in the prompt.
+
 ## Documentation & Architectural Decisions (ADR)
 
 `docs/` is the single source of truth for technical documentation (GitHub Wiki is only a readable mirror). Whenever a task introduces a new architectural decision, changes cross-service boundaries, modifies the DB hierarchy, or alters the worker pipeline:

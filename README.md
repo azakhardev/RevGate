@@ -124,3 +124,9 @@ RevGate uses a **combined environment setup** so both Docker Compose deployments
    - `apps/worker/.env` — Node.js AI worker configuration (Redis, LLM API keys)
 
 > **Security Note:** `.env` files are excluded from Git (`.gitignore`) and Docker build contexts (`.dockerignore`). Secrets are never baked into published GHCR images; they are injected strictly at runtime.
+
+## GitHub Pages (Documentation)
+
+- `/api/` — Core OpenAPI / Swagger UI (live, built from `docs/openapi.json`)
+- `/worker/` — _(Planned)_ AI Worker Redis queue & telemetry contracts
+- `/coverage/` — _(Planned)_ Test coverage reports (JaCoCo & Vitest)
