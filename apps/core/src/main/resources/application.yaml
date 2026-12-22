@@ -1,3 +1,27 @@
+server:
+  port: ${CORE_PORT:8080}
+
 spring:
   application:
     name: revgate-core
+  config:
+    import: optional:file:../../.env[.properties],optional:file:.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:rev_gate}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none # Validate after flyway migrations
+    open-in-view: false
+
+  flyway:
+    enabled: false # True after first migration
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}

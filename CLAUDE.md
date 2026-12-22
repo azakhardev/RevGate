@@ -52,6 +52,14 @@ RevGate is an open-source, self-hosted monorepo platform for automated LLM-power
    - HMAC verification, 1h JIT tokens, or DLP redaction rules → `docs/security-and-dlp.md` _(create when E5 begins)_
 3. **Style rules:** Write in concise, factual English. Prefer Markdown tables and short bullets over prose paragraphs. Keep changes proportional — never rewrite unrelated docs.
 
+## API Contract & Tooling Workflow
+
+- **Single Source of Truth:** `apps/core` generates OpenAPI docs via **Springdoc OpenAPI** (exported to `docs/openapi.json`).
+- **DTO rule (Java):** Controllers must return named Java `record` DTOs (e.g., `HealthResponse`), never raw `Map<String, Object>`/`Map<String, String>`, so generated OpenAPI schemas stay clean.
+- **Database & Migrations:** PostgreSQL with **Flyway** (`db/migration/V*__*.sql`) and **Spring Data JPA** (`open-in-view: false`).
+- **Auth & RBAC:** Built-in **Spring Security** (`SecurityFilterChain` + `@EnableMethodSecurity` / `@PreAuthorize`) with stateless JWT (`jjwt`).
+- **Env loading (Spring):** Use native `spring.config.import` in `application.yaml` (`optional:file:../../.env[.properties],optional:file:.env[.properties]`). Do not add `spring-dotenv`.
+
 ## Coding & Git Conventions
 
 - Use **Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:`).
