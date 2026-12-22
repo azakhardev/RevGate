@@ -1,11 +1,23 @@
+# Build from repository root (requires docs/openapi.json):
+# docker build -f apps/web/Dockerfile -t revgate-web:latest .
+
 FROM node:22-alpine AS build
-WORKDIR /app
-COPY package*.json ./
+WORKDIR /repo
+
+# Copy OpenAPI spec so Orval can resolve ../../docs/openapi.json
+COPY docs/openapi.json ./docs/openapi.json
+
+WORKDIR /repo/apps/web
+COPY apps/web/package*.json ./
 RUN npm ci
-COPY . .
+
+COPY apps/web/ ./
+
+ARG VITE_API_URL=http://localhost:8080
+ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 FROM nginx:alpine
-COPY --from=build /app/dist /usr/share/nginx/html
+COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]

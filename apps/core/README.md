@@ -27,9 +27,10 @@ Health check endpoint: `GET http://localhost:8080/health`
 ## Project Structure
 
 ```text
-src/main/java/cz/zakharchenkoartem/revscope/
+src/main/java/cz/zakharchenkoartem/revgate/
 ├── configuration/    # Application and framework configuration
 ├── controllers/      # REST API controllers (includes HealthController)
+├── dto/              # REST API dtos
 ├── exceptions/       # Custom exceptions and global exception handlers
 ├── models/           # Entities and data models
 ├── repositories/     # Database repositories (Spring Data JPA)
