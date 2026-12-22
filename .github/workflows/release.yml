@@ -1,0 +1,92 @@
+name: Create GitHub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "What do you want to release?"
+        required: true
+        type: choice
+        default: platform
+        options:
+          - platform
+          - web
+          - core
+          - worker
+      version_override:
+        description: "Optional version (e.g. 1.0.0). Leave empty to read from app config."
+        required: false
+        type: string
+      prerelease:
+        description: "Mark as pre-release (e.g. beta/rc)?"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Determine version & tag
+        id: meta
+        run: |
+          TARGET="${{ inputs.target }}"
+          OVERRIDE="${{ inputs.version_override }}"
+
+          if [ -n "$OVERRIDE" ]; then
+            VERSION="$OVERRIDE"
+          elif [ "$TARGET" = "web" ]; then
+            VERSION=$(node -p "require('./apps/web/package.json').version")
+          elif [ "$TARGET" = "worker" ]; then
+            VERSION=$(node -p "require('./apps/worker/package.json').version")
+          elif [ "$TARGET" = "core" ]; then
+            VERSION=$(mvn -f apps/core/pom.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
+          else
+            # For whole platform release use web version or default 0.1.0 if there is no override
+            VERSION=$(node -p "require('./apps/web/package.json').version")
+          fi
+
+          # Removes ocasional original "v" so tag is not named like: vv1.0.0
+          VERSION="${VERSION#v}"
+
+          if [ "$TARGET" = "platform" ]; then
+            TAG="v${VERSION}"
+            TITLE="RevGate ${TAG}"
+          else
+            TAG="${TARGET}-v${VERSION}"
+            TITLE="RevGate ${TARGET} v${VERSION}"
+          fi
+
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "title=${TITLE}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tag does not exist
+        run: |
+          if git rev-parse "${{ steps.meta.outputs.tag }}" >/dev/null 2>&1; then
+            echo "Error: Tag ${{ steps.meta.outputs.tag }} already exists!"
+            exit 1
+          fi
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PRERELEASE_FLAG=""
+          if [ "${{ inputs.prerelease }}" = "true" ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          gh release create "${{ steps.meta.outputs.tag }}" \
+            --title "${{ steps.meta.outputs.title }}" \
+            --generate-notes \
+            --target "${{ github.sha }}" \
+            $PRERELEASE_FLAG

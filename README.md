@@ -91,6 +91,33 @@ redis-cli ping       # Expected output: PONG
 memurai-cli ping     # Expected output: PONG
 ```
 
+### Running Pre-built Images from GHCR (No Local Build)
+
+Pre-built Docker images are published to GitHub Container Registry (`ghcr.io/azakhardev/revgate-*`). To pull and run the latest versions without building locally:
+
+```bash
+
+# Pull the latest images and start the entire platform
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
+
+# Check container status
+docker compose -f docker-compose.prod.yml ps
+
+# Stop containers
+docker compose -f docker-compose.prod.yml down
+```
+
+_(Note: Stop any local PostgreSQL or Redis services occupying ports `5432` or `6379` first.)_
+
 ## Environment Variables
 
-Copy `.env.example` to `.env` in the repository root and fill in the required values before running services that require database or external API access.
+RevGate uses a **combined environment setup** so both Docker Compose deployments and isolated local development work smoothly:
+
+1. **Root `.env` (Global / Docker Compose):** Copy `.env.example` to `.env` in the repository root. This is used by `docker-compose.yml` and `docker-compose.prod.yml` for shared infrastructure (`POSTGRES_*`, `REDIS_*`), exposed service ports, and runtime secrets (`OPENAI_API_KEY`).
+2. **Per-app `.env` files (Local Development):** When running services natively outside of Docker, each app can use its own `.env` file copied from its local `.env.example`:
+   - `apps/web/.env` — Public frontend variables (`VITE_*` only — **never store secrets here**)
+   - `apps/core/.env` — Spring Boot API configuration (database, Redis, GitHub App & OAuth credentials)
+   - `apps/worker/.env` — Node.js AI worker configuration (Redis, LLM API keys)
+
+> **Security Note:** `.env` files are excluded from Git (`.gitignore`) and Docker build contexts (`.dockerignore`). Secrets are never baked into published GHCR images; they are injected strictly at runtime.

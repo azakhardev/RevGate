@@ -1,5 +1,8 @@
 name: CI - Web
 
+permissions:
+  contents: read
+
 on:
   pull_request:
     branches: [main]
@@ -48,3 +51,14 @@ jobs:
       # If tests will be added in the future:
       # - name: Test
       #   run: npm test
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Test Docker build
+        uses: docker/build-push-action@v6
+        with:
+          context: apps/web
+          push: false
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
