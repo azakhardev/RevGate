@@ -31,6 +31,27 @@ RevGate is an open-source, self-hosted monorepo platform for automated LLM-power
 - **Docker images:** Never use `ARG` or `COPY .env` for secrets. All apps must keep `.dockerignore` excluding `.env`, `.env.*`, `node_modules`, `dist`, and `target`.
 - **GitHub Actions:** Every workflow YAML must declare minimal explicit `permissions:` (e.g., `contents: read`).
 
+## Documentation & Architectural Decisions (ADR)
+
+`docs/` is the single source of truth for technical documentation (GitHub Wiki is only a readable mirror). Whenever a task introduces a new architectural decision, changes cross-service boundaries, modifies the DB hierarchy, or alters the worker pipeline:
+
+1. **Create an ADR file** in `docs/decisions/NNN-short-kebab-title.md` (e.g., `001-redis-over-rabbitmq.md`) using this exact minimal format:
+   - `# NNN: <Decision Title>`
+   - **Status:** Accepted | Superseded
+   - **Date:** YYYY-MM-DD
+   - **Context:** 2–3 sentences describing the problem or constraint.
+   - **Decision:** Clear statement of the chosen approach.
+   - **Consequences:** Key trade-offs, pros, and cons.
+2. **Update the affected living doc** in `docs/`:
+   - Service boundaries / data flow / Mermaid diagram → `docs/architecture.md`
+   - Tables, `JSONB` config hierarchy, or RBAC roles → `docs/database-and-config.md`
+   - DLP, prompt assembly, LLM adapters, or filtering → `docs/worker-pipeline.md`
+   - Research findings, study citations, or thesis rationale → `docs/research-foundations.md`
+   - Core ↔ Redis ↔ Worker JSON job payloads → `docs/api-contract.md` _(create when E2/E3 begins)_
+   - GitHub App permissions, webhook events, or local tunneling (`smee.io`/`ngrok`) → `docs/github-app-setup.md` _(create when E1/E2 begins)_
+   - HMAC verification, 1h JIT tokens, or DLP redaction rules → `docs/security-and-dlp.md` _(create when E5 begins)_
+3. **Style rules:** Write in concise, factual English. Prefer Markdown tables and short bullets over prose paragraphs. Keep changes proportional — never rewrite unrelated docs.
+
 ## Coding & Git Conventions
 
 - Use **Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:`).
