@@ -7,6 +7,7 @@ COPY src ./src
 RUN npm run build
 
 FROM node:22-alpine
+LABEL org.opencontainers.image.description="RevGate AI Worker for PR diff analysis (Node.js)"
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev

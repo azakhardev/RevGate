@@ -66,6 +66,7 @@ To build and run the **entire platform** (`web`, `core`, `worker`, `postgres`, `
 ```bash
 # Stop local PostgreSQL / Redis first if they occupy ports 5432 or 6379
 docker compose up --build -d
+#docker compose build --no-cache
 
 # Stop containers
 docker compose down
