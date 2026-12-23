@@ -3,19 +3,9 @@ name: Create GitHub Release
 on:
   workflow_dispatch:
     inputs:
-      target:
-        description: "What do you want to release?"
+      version:
+        description: "Platform version (e.g. 0.1.0)"
         required: true
-        type: choice
-        default: platform
-        options:
-          - platform
-          - web
-          - core
-          - worker
-      version_override:
-        description: "Optional version (e.g. 1.0.0). Leave empty to read from app config."
-        required: false
         type: string
       prerelease:
         description: "Mark as pre-release (e.g. beta/rc)?"
@@ -35,58 +25,90 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
       - name: Determine version & tag
         id: meta
+        env:
+          PLATFORM_VERSION_INPUT: ${{ inputs.version }}
         run: |
-          TARGET="${{ inputs.target }}"
-          OVERRIDE="${{ inputs.version_override }}"
+          PLATFORM_VERSION="$PLATFORM_VERSION_INPUT"
+          PLATFORM_VERSION="${PLATFORM_VERSION#v}"
 
-          if [ -n "$OVERRIDE" ]; then
-            VERSION="$OVERRIDE"
-          elif [ "$TARGET" = "web" ]; then
-            VERSION=$(node -p "require('./apps/web/package.json').version")
-          elif [ "$TARGET" = "worker" ]; then
-            VERSION=$(node -p "require('./apps/worker/package.json').version")
-          elif [ "$TARGET" = "core" ]; then
-            VERSION=$(mvn -f apps/core/pom.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
-          else
-            # For whole platform release use web version or default 0.1.0 if there is no override
-            VERSION=$(node -p "require('./apps/web/package.json').version")
+          if ! [[ "$PLATFORM_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Error: Platform version must be a semantic version such as 0.1.0 or 1.0.0-rc.1."
+            exit 1
           fi
 
-          # Removes ocasional original "v" so tag is not named like: vv1.0.0
-          VERSION="${VERSION#v}"
+          WEB_VER=$(node -p "require('./apps/web/package.json').version")
+          WORKER_VER=$(node -p "require('./apps/worker/package.json').version")
+          CORE_VER=$(mvn -f apps/core/pom.xml help:evaluate -Dexpression=project.version -q -DforceStdout | sed 's/-SNAPSHOT//')
 
-          if [ "$TARGET" = "platform" ]; then
-            TAG="v${VERSION}"
-            TITLE="RevGate ${TAG}"
-          else
-            TAG="${TARGET}-v${VERSION}"
-            TITLE="RevGate ${TARGET} v${VERSION}"
-          fi
+          TAG="v${PLATFORM_VERSION}"
+          TITLE="RevGate ${TAG}"
 
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "title=${TITLE}" >> "$GITHUB_OUTPUT"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          {
+            echo "tag=${TAG}"
+            echo "title=${TITLE}"
+            echo "version=${PLATFORM_VERSION}"
+            echo "web_ver=${WEB_VER}"
+            echo "core_ver=${CORE_VER}"
+            echo "worker_ver=${WORKER_VER}"
+          } >> "$GITHUB_OUTPUT"
 
-      - name: Verify tag does not exist
+      - name: Verify release tag is available
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
         run: |
-          if git rev-parse "${{ steps.meta.outputs.tag }}" >/dev/null 2>&1; then
-            echo "Error: Tag ${{ steps.meta.outputs.tag }} already exists!"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Error: GitHub Release ${RELEASE_TAG} already exists."
+            exit 1
+          fi
+          if git rev-parse "refs/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
+            echo "Error: Git tag ${RELEASE_TAG} already exists."
             exit 1
           fi
 
       - name: Create GitHub Release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
           PRERELEASE_FLAG=""
           if [ "${{ inputs.prerelease }}" = "true" ]; then
             PRERELEASE_FLAG="--prerelease"
           fi
 
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          SHA="${{ github.sha }}"
+
+          cat <<EOF > release_notes.md
+          ## RevGate Platform v${{ steps.meta.outputs.version }}
+
+          This release pins the following stable application versions and Docker images.
+
+          ### Docker Images (GHCR)
+
+          | Service | App Version | Versioned Image | Immutable Commit Image |
+          | :--- | :--- | :--- | :--- |
+          | **web** | \`${{ steps.meta.outputs.web_ver }}\` | \`ghcr.io/${OWNER}/revgate-web:${{ steps.meta.outputs.web_ver }}\` | \`ghcr.io/${OWNER}/revgate-web:sha-${SHA}\` |
+          | **core** | \`${{ steps.meta.outputs.core_ver }}\` | \`ghcr.io/${OWNER}/revgate-core:${{ steps.meta.outputs.core_ver }}\` | \`ghcr.io/${OWNER}/revgate-core:sha-${SHA}\` |
+          | **worker** | \`${{ steps.meta.outputs.worker_ver }}\` | \`ghcr.io/${OWNER}/revgate-worker:${{ steps.meta.outputs.worker_ver }}\` | \`ghcr.io/${OWNER}/revgate-worker:sha-${SHA}\` |
+
+          EOF
+
           gh release create "${{ steps.meta.outputs.tag }}" \
             --title "${{ steps.meta.outputs.title }}" \
+            --notes-file release_notes.md \
             --generate-notes \
             --target "${{ github.sha }}" \
             $PRERELEASE_FLAG

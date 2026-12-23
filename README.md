@@ -127,6 +127,6 @@ RevGate uses a **combined environment setup** so both Docker Compose deployments
 
 ## GitHub Pages (Documentation)
 
-- `/api/` — Core OpenAPI / Swagger UI (live, built from `docs/openapi.json`)
-- `/worker/` — _(Planned)_ AI Worker Redis queue & telemetry contracts
-- `/coverage/` — _(Planned)_ Test coverage reports (JaCoCo & Vitest)
+- [`/api/`](https://azakhardev.github.io/RevGate/api/) — Core OpenAPI / Swagger UI (live, built from `docs/openapi.json`)
+- [`/worker/`](https://azakhardev.github.io/RevGate/worker/) — _(Planned)_ AI Worker Redis queue & telemetry contracts
+- [`/coverage/`](https://azakhardev.github.io/RevGate/coverage/) — _(Planned)_ Test coverage reports (JaCoCo & Vitest)
