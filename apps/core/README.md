@@ -34,7 +34,9 @@ GitHub login and pull request reviews require your own GitHub App. Register it b
 ./mvnw clean package -DskipTests
 ```
 
-Health check endpoint: `GET http://localhost:8080/health`
+Health check endpoint: `GET http://localhost:8080/api/health`
+
+Version endpoint: `GET http://localhost:8080/api/version` (version from `pom.xml`)
 
 ## Project Structure
 

@@ -19,7 +19,7 @@ cp .env.example .env
 docker compose -f docker-compose.prod.yml up -d
 ```
 
-Open the dashboard at `http://localhost:5173`. The core health check is at `http://localhost:8080/health`.
+Open the dashboard at `http://localhost:5173`. The core health check is at `http://localhost:8080/api/health`.
 
 The platform starts without a GitHub App, but GitHub login and pull request reviews need one. There is no shared default app, because its private key would have to be public.
 
