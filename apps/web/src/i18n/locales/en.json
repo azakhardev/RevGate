@@ -1,4 +1,7 @@
 {
+  "auth": {
+    "loginWithGitHub": "Login with GitHub"
+  },
   "githubApp": {
     "checking": "Checking GitHub App status",
     "autoRefresh": "This page updates automatically, usually within a minute.",
