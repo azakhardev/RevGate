@@ -58,6 +58,18 @@ Store the generated credentials in the file for the way you run RevGate (never c
 
 GitHub returns an empty list (`[]`) rather than an error when an app is not installed. Core API surfaces explicit states to the frontend:
 
+`GET /api/github-app/status` (public, cached for 1 minute) signs in to GitHub as the app and returns:
+
+| Field             | Meaning                                                                                                             |
+| :---------------- | :------------------------------------------------------------------------------------------------------------------ |
+| `configured`      | All variables are set; GitHub accepts the App ID and private key, and the slug and Client ID match the app          |
+| `installed`       | At least one active installation exists (`null` when unknown)                                                       |
+| `githubAvailable` | `false` when GitHub could not be reached; `configured` then only means the variables are set and the key is readable |
+| `appSlug`         | Configured slug, or `null`                                                                                          |
+
+- The `core` log names the variable that is missing or invalid, never its value.
+- `GITHUB_CLIENT_SECRET` is only checked for presence; a wrong value surfaces at login.
+
 | State                       | Meaning                                                                     | Expected UI Behavior                                                                                                            |
 | :-------------------------- | :-------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
 | `GITHUB_APP_NOT_CONFIGURED` | Required `GITHUB_APP_*` / OAuth variables are missing or invalid            | Show error banner (_"GitHub App is not configured in `.env`"_)                                                                  |
