@@ -12,6 +12,7 @@ A living checklist of planned features and settings for **RevGate**, inspired by
 
 - [ ] **Repository selector** — Browse repositories authorized via the GitHub App.
 - [ ] **Enable/Disable toggle** — Per-repository checkbox to turn automated code review ON or OFF without modifying target repositories.
+- [ ] **On-demand code review** — Trigger a review manually (e.g., via a PR comment command like `/cr-pls`).
 
 ### 2. Model Configuration & Security
 
@@ -23,12 +24,15 @@ A living checklist of planned features and settings for **RevGate**, inspired by
   - Readability & formatting (_Readability_)
   - Architecture & design patterns (_Code Design_)
   - Performance optimization (_Performance_)
+- [ ] **Confidence threshold slider** — Configure a minimum confidence score (e.g., `80%`) in the dashboard; the worker silently discards any AI finding below the threshold.
 - [ ] **Sensitive data sanitization (Local DLP filter)** — Before sending any diff to an external LLM API, the Node.js worker runs a local regex/secret-detection scan (e.g., AWS keys, JWTs, DB passwords, internal IPs) and replaces matches with placeholders like `[REDACTED_API_KEY]`.
 
-### 3. Review Output
+### 3. Review Output & Telemetry
 
 - [ ] **Hunk-level inline comments** — Post targeted review feedback directly on relevant diff lines.
 - [ ] **Copy-paste code suggestions** — Provide actionable, one-click committable code fixes (GitHub suggestion blocks).
+- [ ] **Structured validation summary (Confidence score)** — Force structured JSON output containing `justification`, `category`, and `confidence` (e.g., `0.85`).
+- [ ] **Resolution rate tracking** — Measure how many AI-generated comments lead to actual code changes.
 
 ---
 
@@ -36,7 +40,6 @@ A living checklist of planned features and settings for **RevGate**, inspired by
 
 ### 1. Repository Management & Triggering
 
-- [ ] **On-demand code review** — Trigger a review manually (e.g., via a PR comment command like `/cr-pls`).
 - [ ] **Ignore filters** — Exclude reviews or specific paths based on:
   - Branches
   - Authors
@@ -58,7 +61,6 @@ A living checklist of planned features and settings for **RevGate**, inspired by
 
 ### 3. Model Configuration & Filtering
 
-- [ ] **Confidence threshold slider** — Configure a minimum confidence score (e.g., `80%`) in the dashboard; the worker silently discards any AI finding below the threshold.
 - [ ] **Comment verbosity & tone** — Control comment length and communication style.
 - [ ] **Assistant persona** — Selectable reviewer style (e.g., _Educational_, _Strict Reviewer_, _Mentor_).
 
@@ -66,7 +68,6 @@ A living checklist of planned features and settings for **RevGate**, inspired by
 
 - [ ] **PR Summary** — High-level automated summary of pull request changes.
 - [ ] **Token usage telemetry** — Track input/output token consumption per review and per repository.
-- [ ] **Resolution rate tracking** — Measure how many AI-generated comments lead to actual code changes.
 
 ---
 
@@ -87,7 +88,6 @@ A living checklist of planned features and settings for **RevGate**, inspired by
 ### 3. Output & Analytics
 
 - [ ] **Comment customization** — Configurable prefix prepended to bot comments.
-- [ ] **Structured validation summary (Confidence score)** — Force structured JSON output containing `justification`, `category`, and `confidence` (e.g., `0.85`).
 - [ ] **Cost & CO₂ estimation** — Calculate and display estimated LLM API cost and carbon footprint per prompt or per repository.
 - [ ] **Human-in-the-loop rule suggestions** — Detect recurring patterns in human review comments and propose new repository rules for admin approval.
 - [ ] **Configuration inheritance** — Organization-level defaults with per-repository overrides.
