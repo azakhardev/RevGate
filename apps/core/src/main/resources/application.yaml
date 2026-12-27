@@ -15,11 +15,11 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: none # Validate after flyway migrations
+      ddl-auto: validate # Flyway owns the schema
     open-in-view: false
 
   flyway:
-    enabled: false # True after first migration
+    enabled: true
 
   data:
     redis:

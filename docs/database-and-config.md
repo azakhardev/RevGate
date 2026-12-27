@@ -22,13 +22,14 @@ RevGate persists authenticated GitHub users in PostgreSQL and enforces role-base
 
 | Column          | Type                 | Notes                                                                                                                             |
 | :-------------- | :------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
-| `id`            | `UUID` / `BIGSERIAL` | Primary key                                                                                                                       |
+| `id`            | `BIGINT` (identity)  | Primary key                                                                                                                       |
 | `github_id`     | `BIGINT` (unique)    | Immutable GitHub user ID                                                                                                          |
 | `login`         | `VARCHAR`            | GitHub username (updated on login)                                                                                                |
 | `avatar_url`    | `VARCHAR`            | GitHub avatar URL (updated on login)                                                                                              |
 | `email`         | `VARCHAR` (nullable) | User email if available                                                                                                           |
 | `role`          | `VARCHAR`            | `SUPER_ADMIN`, `TEAM_ADMIN`, or `USER` (default: `USER`)                                                                          |
 | `state`         | `VARCHAR`            | `ACTIVE` (default) or `DISABLED` (`DISABLED` blocks login and API access with `403 Forbidden`; extensible later, e.g., `PENDING`) |
+| `created_at`    | `TIMESTAMPTZ`        | First login                                                                                                                       |
 | `last_login_at` | `TIMESTAMPTZ`        | Updated on every successful OAuth login                                                                                           |
 
 ### Roles Overview
@@ -49,5 +50,6 @@ RevGate persists authenticated GitHub users in PostgreSQL and enforces role-base
 
 ## Key Runtime Rules
 
+- Flyway owns the schema (`apps/core/src/main/resources/db/migration`) and applies new migrations when `core` starts. Never edit a merged migration; add a new version instead.
 - Never store raw GitHub installation tokens persistently; mint 1-hour JIT tokens on demand in `apps/core`.
 - Default local/Docker database name is `rev_gate`.

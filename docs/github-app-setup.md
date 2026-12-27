@@ -2,23 +2,23 @@
 
 RevGate uses a single GitHub App per instance instead of per-repository workflow files. Register the app once per instance, then install it on selected repositories. Credentials are never shared between instances.
 
-| Owner            | Use for                | Private app can be installed on |
-| :--------------- | :--------------------- | :------------------------------ |
-| Personal account | Development, solo use  | That account only               |
-| Organization     | Teams                  | That organization only          |
+| Owner            | Use for               | Private app can be installed on |
+| :--------------- | :-------------------- | :------------------------------ |
+| Personal account | Development, solo use | That account only               |
+| Organization     | Teams                 | That organization only          |
 
 ## 1. Registering the GitHub App
 
 Navigate to your personal or organization **Settings → Developer settings → GitHub Apps → New GitHub App**:
 
-| Setting                                                    | Value (Local Dev)                                                                   |
-| :--------------------------------------------------------- | :---------------------------------------------------------------------------------- |
-| **Callback URL**                                           | `http://localhost:8080/login/oauth2/code/github`                                    |
-| **Expire user authorization tokens**                       | Enabled                                                                             |
-| **Request user authorization (OAuth) during installation** | Disabled (login starts from the dashboard, so the OAuth `state` can be verified)    |
-| **Setup URL**                                              | `http://localhost:5173`                                                             |
-| **Webhook**                                                | Disabled in `E1` (enabled in `E2`/`E3` with `smee.io` / `ngrok` or public URL)      |
-| **Where can this GitHub App be installed?**                | Only on this account (private app)                                                  |
+| Setting                                                    | Value (Local Dev)                                                                |
+| :--------------------------------------------------------- | :------------------------------------------------------------------------------- |
+| **Callback URL**                                           | `http://localhost:8080/login/oauth2/code/github`                                 |
+| **Expire user authorization tokens**                       | Enabled                                                                          |
+| **Request user authorization (OAuth) during installation** | Disabled (login starts from the dashboard, so the OAuth `state` can be verified) |
+| **Setup URL**                                              | `http://localhost:5173`                                                          |
+| **Webhook**                                                | Disabled in `E1` (enabled in `E2`/`E3` with `smee.io` / `ngrok` or public URL)   |
+| **Where can this GitHub App be installed?**                | Only on this account (private app)                                               |
 
 ### Required Permissions (Epic 1 Baseline)
 
@@ -60,18 +60,23 @@ GitHub returns an empty list (`[]`) rather than an error when an app is not inst
 
 `GET /api/github-app/status` (public, cached for 1 minute) signs in to GitHub as the app and returns:
 
-| Field             | Meaning                                                                                                             |
-| :---------------- | :------------------------------------------------------------------------------------------------------------------ |
-| `configured`      | All variables are set; GitHub accepts the App ID and private key, and the slug and Client ID match the app          |
-| `installed`       | At least one active installation exists (`null` when unknown)                                                       |
+| Field             | Meaning                                                                                                              |
+| :---------------- | :------------------------------------------------------------------------------------------------------------------- |
+| `configured`      | All variables are set; GitHub accepts the App ID and private key, and the slug and Client ID match the app           |
+| `installed`       | At least one active installation exists (`null` when unknown)                                                        |
 | `githubAvailable` | `false` when GitHub could not be reached; `configured` then only means the variables are set and the key is readable |
-| `appSlug`         | Configured slug, or `null`                                                                                          |
+| `appSlug`         | Configured slug, or `null`                                                                                           |
 
 - The `core` log names the variable that is missing or invalid, never its value.
 - `GITHUB_CLIENT_SECRET` is only checked for presence; a wrong value surfaces at login.
 
-| State                       | Meaning                                                                     | Expected UI Behavior                                                                                                            |
-| :-------------------------- | :-------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
-| `GITHUB_APP_NOT_CONFIGURED` | Required `GITHUB_APP_*` / OAuth variables are missing or invalid            | Show error banner (_"GitHub App is not configured in `.env`"_)                                                                  |
-| `GITHUB_APP_NOT_INSTALLED`  | App credentials are valid, but the app has zero installations               | Show empty state with **"Install GitHub App"** button pointing to `https://github.com/apps/{GITHUB_APP_SLUG}/installations/new` |
-| `NO_ACCESSIBLE_REPOS`       | App is installed, but the logged-in user lacks access to those repositories | Show _"No accessible repositories found"_ message                                                                               |
+The dashboard replaces its content with the first matching message:
+
+| Status response          | Message                      | Action offered                          |
+| :----------------------- | :--------------------------- | :-------------------------------------- |
+| Request to `core` fails  | RevGate API is unavailable   | Setup guide                             |
+| `githubAvailable: false` | GitHub is unavailable        | Setup guide                             |
+| `configured: false`      | GitHub App is not configured | Setup guide                             |
+| `installed: false`       | GitHub App is not installed  | Install link for `appSlug`, setup guide |
+
+_(Planned in `E1-3`: when the app is installed but the logged-in user has no access to those repositories, show "No accessible repositories found".)_
