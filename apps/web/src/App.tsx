@@ -1,15 +1,16 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "@/styles/App.css";
-import { AppVersion } from "@/components/AppVersion";
+import { AppLayout } from "@/layouts/AppLayout";
 import { HomePage } from "@/pages/home/HomePage";
 
 export function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<HomePage />} />
+        </Route>
       </Routes>
-      <AppVersion />
     </BrowserRouter>
   );
 }

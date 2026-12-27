@@ -38,11 +38,12 @@ Each RevGate instance uses its own private GitHub App:
 ```bash
 cd apps/web
 npm install
-npm run dev
 
 # Download latest openapi.json for developement if needed (Start the spring boot first)
 curl http://localhost:8080/v3/api-docs -o ../../docs/openapi.json
+npm run api:generate
 
+npm run dev
 # Build: npm run build
 
 ```

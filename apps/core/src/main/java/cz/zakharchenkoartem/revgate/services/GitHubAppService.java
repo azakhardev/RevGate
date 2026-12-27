@@ -25,7 +25,8 @@ public class GitHubAppService {
 
     private static final Logger log = LoggerFactory.getLogger(GitHubAppService.class);
 
-    // The endpoint is public, so caching keeps visitors from using up the GitHub rate limit
+    // The endpoint is public, so caching keeps visitors from using up the GitHub
+    // rate limit
     private static final Duration CACHE_TTL = Duration.ofMinutes(1);
 
     private final GitHubAppProperties properties;

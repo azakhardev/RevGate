@@ -1,0 +1,24 @@
+{
+  "githubApp": {
+    "checking": "Checking GitHub App status",
+    "autoRefresh": "This page updates automatically, usually within a minute.",
+    "setupGuide": "Open setup guide",
+    "install": "Install GitHub App",
+    "coreUnavailable": {
+      "title": "RevGate API is unavailable",
+      "description": "The dashboard could not load the status from the core service. Make sure it is running."
+    },
+    "githubUnavailable": {
+      "title": "GitHub is unavailable",
+      "description": "RevGate could not reach GitHub to verify the app. Check the server's network connection or try again later."
+    },
+    "notConfigured": {
+      "title": "GitHub App is not configured",
+      "description": "A GITHUB_* variable in .env is missing or was rejected by GitHub. The core service log shows which one. Restart core after fixing it."
+    },
+    "notInstalled": {
+      "title": "GitHub App is not installed",
+      "description": "The app is configured correctly, but it is not installed on any account yet. Install it and select the repositories to review."
+    }
+  }
+}
