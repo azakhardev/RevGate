@@ -9,8 +9,20 @@ Java Spring Boot backend handling REST APIs, GitHub webhook verification, authen
 
 ## Environment Variables
 
-Currently, no environment variables are required to start the service in walking-skeleton mode.
-When running via Docker Compose or locally with database integration, shared variables are read from the root `.env` file (`CORE_PORT`, `POSTGRES_*`, `GITHUB_*`).
+No environment variables are required to start the service; the defaults expect PostgreSQL and Redis on `localhost`.
+
+| How `core` runs          | File to configure                                        |
+| :----------------------- | :------------------------------------------------------- |
+| Locally (`./mvnw`)       | `apps/core/.env`, copied from `apps/core/.env.example`   |
+| Docker Compose           | Root `.env`, copied from the root `.env.example`         |
+
+Values are intentionally duplicated between the two files. If you use both ways of running `core`, set them in both.
+
+### GitHub App
+
+GitHub login and pull request reviews require your own GitHub App. Register it by following [`docs/github-app-setup.md`](../../docs/github-app-setup.md) and put the credentials in the file from the table above.
+
+`GITHUB_PRIVATE_KEY_PATH` is the path to the `.pem` on your machine in both files. Docker Compose mounts that file read-only into the container.
 
 ## Getting Started
 
@@ -22,7 +34,9 @@ When running via Docker Compose or locally with database integration, shared var
 ./mvnw clean package -DskipTests
 ```
 
-Health check endpoint: `GET http://localhost:8080/health`
+Health check endpoint: `GET http://localhost:8080/api/health`
+
+Version endpoint: `GET http://localhost:8080/api/version` (version from `pom.xml`)
 
 ## Project Structure
 

@@ -15,11 +15,11 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: none # Validate after flyway migrations
+      ddl-auto: validate # Flyway owns the schema
     open-in-view: false
 
   flyway:
-    enabled: false # True after first migration
+    enabled: true
 
   data:
     redis:
@@ -29,6 +29,12 @@ spring:
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  github:
+    app-id: ${GITHUB_APP_ID:}
+    app-slug: ${GITHUB_APP_SLUG:}
+    client-id: ${GITHUB_CLIENT_ID:}
+    client-secret: ${GITHUB_CLIENT_SECRET:}
+    private-key-path: ${GITHUB_PRIVATE_KEY_PATH:}
 
 logging:
   level:

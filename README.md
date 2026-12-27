@@ -8,6 +8,29 @@ An open-source, self-hosted platform for automated LLM-powered pull request revi
 - `/apps/core` – Java Spring Boot backend (REST API, webhook verification, configuration management).
 - `/apps/worker` – Node.js + TypeScript service for asynchronous AI code review processing.
 
+## Quick Start
+
+Try RevGate with pre-built images (requires Docker):
+
+```bash
+git clone https://github.com/azakhardev/RevGate.git
+cd RevGate
+cp .env.example .env
+docker compose -f docker-compose.prod.yml up -d
+```
+
+Open the dashboard at `http://localhost:5173`. The core health check is at `http://localhost:8080/api/health`.
+
+The platform starts without a GitHub App, but GitHub login and pull request reviews need one. There is no shared default app, because its private key would have to be public.
+
+### Connect GitHub
+
+Each RevGate instance uses its own private GitHub App:
+
+1. Register an app and install it on your repositories by following [`docs/github-app-setup.md`](docs/github-app-setup.md).
+2. Fill in `GITHUB_*` and `INITIAL_SUPER_ADMINS` in the root `.env`.
+3. Run `docker compose -f docker-compose.prod.yml up -d` again to apply the changes.
+
 ## Local Development
 
 ### 1. Web (`/apps/web`)
@@ -15,11 +38,12 @@ An open-source, self-hosted platform for automated LLM-powered pull request revi
 ```bash
 cd apps/web
 npm install
-npm run dev
 
 # Download latest openapi.json for developement if needed (Start the spring boot first)
 curl http://localhost:8080/v3/api-docs -o ../../docs/openapi.json
+npm run api:generate
 
+npm run dev
 # Build: npm run build
 
 ```
@@ -116,9 +140,9 @@ _(Note: Stop any local PostgreSQL or Redis services occupying ports `5432` or `6
 
 ## Environment Variables
 
-RevGate uses a **combined environment setup** so both Docker Compose deployments and isolated local development work smoothly:
+RevGate keeps Docker Compose and local development configuration separate. Shared values are intentionally duplicated, so set them in each file you use:
 
-1. **Root `.env` (Global / Docker Compose):** Copy `.env.example` to `.env` in the repository root. This is used by `docker-compose.yml` and `docker-compose.prod.yml` for shared infrastructure (`POSTGRES_*`, `REDIS_*`), exposed service ports, and runtime secrets (`OPENAI_API_KEY`).
+1. **Root `.env` (Docker Compose only):** Copy `.env.example` to `.env` in the repository root. This is used by `docker-compose.yml` and `docker-compose.prod.yml` for shared infrastructure (`POSTGRES_*`, `REDIS_*`), exposed service ports, and runtime secrets (`GITHUB_*`, `OPENAI_API_KEY`).
 2. **Per-app `.env` files (Local Development):** When running services natively outside of Docker, each app can use its own `.env` file copied from its local `.env.example`:
    - `apps/web/.env` — Public frontend variables (`VITE_*` only — **never store secrets here**)
    - `apps/core/.env` — Spring Boot API configuration (database, Redis, GitHub App & OAuth credentials)

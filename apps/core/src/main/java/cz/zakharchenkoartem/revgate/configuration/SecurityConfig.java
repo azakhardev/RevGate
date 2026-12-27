@@ -34,9 +34,11 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Public EPs (health check, OpenAPI & Swagger UI)
+                        // Public EPs (health check, version, GitHub App status, OpenAPI & Swagger UI)
                         .requestMatchers(
                                 "/api/health",
+                                "/api/version",
+                                "/api/github-app/status",
                                 "/actuator/health",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
