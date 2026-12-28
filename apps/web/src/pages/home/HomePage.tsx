@@ -1,6 +1,5 @@
 import { Button, Text } from "@artemdev04/design-system";
 import { useHealth } from "@/api/generated";
-import { GitHubLoginButton } from "@/components/GitHubLoginButton";
 
 export function HomePage() {
   const { data, isLoading } = useHealth();
@@ -18,7 +17,6 @@ export function HomePage() {
         Server status check:{" "}
         {!isLoading ? JSON.stringify(data, null, 2) : "Loading"}
       </Text>
-      <GitHubLoginButton />
     </div>
   );
 }

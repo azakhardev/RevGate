@@ -1,5 +1,6 @@
 {
   "auth": {
+    "description": "Automated LLM-powered pull request reviews for your GitHub repositories. Sign in to continue.",
     "loginWithGitHub": "Login with GitHub"
   },
   "githubApp": {

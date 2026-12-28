@@ -113,6 +113,7 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+        VITE_APP_NAME: ${VITE_APP_NAME:-RevGate}
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-5173}:80"
