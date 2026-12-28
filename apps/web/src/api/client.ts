@@ -1,17 +1,10 @@
 import axios, { type AxiosRequestConfig } from "axios";
+import { API_URL } from "@/utils/config";
 
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8080",
-  withCredentials: true, // for cookies / session
-});
-
-// Prepared interceptor for JWT token
-apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem("access_token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
+  baseURL: API_URL,
+  withCredentials: true, // Sends the HttpOnly session cookie
+  withXSRFToken: true, // Copies the XSRF-TOKEN cookie to the X-XSRF-TOKEN header
 });
 
 // Orval Mutator

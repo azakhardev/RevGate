@@ -7,7 +7,6 @@ import {
   EmptyStateIcon,
   EmptyStateTitle,
   Icon,
-  ScreenLoader,
 } from "@artemdev04/design-system";
 import {
   CloudOff,
@@ -19,6 +18,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useGitHubAppStatus } from "@/api/generated";
 import type { GitHubAppStatusResponse } from "@/api/model";
+import { PageLoader } from "@/components/PageLoader";
 
 const SETUP_GUIDE_URL =
   "https://github.com/azakhardev/RevGate/blob/main/docs/github-app-setup.md";
@@ -59,15 +59,7 @@ export function GitHubAppGate({ children }: { children: ReactNode }) {
   });
 
   if (isPending) {
-    return (
-      <div
-        role="status"
-        aria-label={t("githubApp.checking")}
-        className="flex min-h-screen items-center justify-center"
-      >
-        <ScreenLoader barHeight={120} />
-      </div>
-    );
+    return <PageLoader label={t("githubApp.checking")} />;
   }
 
   const problem = isError ? "coreUnavailable" : findProblem(data);
