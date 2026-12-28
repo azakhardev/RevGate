@@ -9,8 +9,12 @@ React + TypeScript frontend (Vite) for managing GitHub repositories, AI review c
 
 ## Environment Variables
 
-Currently, no environment variables are required for the minimal walking skeleton.
-Future variables (e.g., `VITE_API_URL`) will be documented here and in `.env.example`.
+All variables are optional, public, and applied at build time.
+
+| 1               | Variable                | Default                                               | Purpose |
+| :-------------- | :---------------------- | :---------------------------------------------------- | ------- |
+| `VITE_API_URL`  | `http://localhost:8080` | URL of the core API                                   |
+| `VITE_APP_NAME` | `RevGate`               | Service name on the login page and in the browser tab |
 
 ## Getting Started
 

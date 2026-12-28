@@ -66,6 +66,8 @@ services:
       # Path inside the container; stays empty when no key is configured
       GITHUB_PRIVATE_KEY_PATH: ${GITHUB_PRIVATE_KEY_PATH:+/run/secrets/github-app.pem}
       INITIAL_SUPER_ADMINS: ${INITIAL_SUPER_ADMINS:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      WEB_URL: ${WEB_URL:-http://localhost:5173}
     volumes:
       # GITHUB_PRIVATE_KEY_PATH in the root .env is the path on the host
       - type: bind
@@ -113,6 +115,7 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+        VITE_APP_NAME: ${VITE_APP_NAME:-RevGate}
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-5173}:80"

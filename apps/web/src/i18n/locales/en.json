@@ -1,6 +1,20 @@
 {
+  "common": {
+    "tryAgain": "Try again"
+  },
   "auth": {
-    "loginWithGitHub": "Login with GitHub"
+    "checking": "Checking your session",
+    "description": "Automated LLM-powered pull request reviews for your GitHub repositories. Sign in to continue.",
+    "loginWithGitHub": "Login with GitHub",
+    "loggedInAs": "Logged in as {{login}} ({{role}})",
+    "logout": "Log out"
+  },
+  "errors": {
+    "UNAUTHENTICATED": "Your session has ended. Please log in again.",
+    "ACCOUNT_DISABLED": "Your account has been disabled. Contact your RevGate administrator.",
+    "ACCESS_DENIED": "You do not have permission to do this.",
+    "LOGIN_FAILED": "GitHub login failed or was cancelled. Please try again.",
+    "UNKNOWN": "Something went wrong. Please try again."
   },
   "githubApp": {
     "checking": "Checking GitHub App status",

@@ -10,7 +10,8 @@ public record GitHubAppProperties(
         String clientId,
         String clientSecret,
         String privateKeyPath,
-        @DefaultValue("https://api.github.com") String apiUrl) {
+        @DefaultValue("https://api.github.com") String apiUrl,
+        @DefaultValue("https://github.com") String webUrl) {
 
     @Override
     public String toString() {

@@ -1,10 +1,21 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "OpenAPI definition", "version": "v0" },
+  "info": {
+    "title": "RevGate Core API",
+    "description": "Protected endpoints use the login cookie of this browser. [Log in with GitHub](/oauth2/authorization/github), then return to this page.\n\nThis only works in the Swagger UI served by core, not in the copy on GitHub Pages.",
+    "version": "v0"
+  },
   "servers": [
     { "url": "http://localhost:8080", "description": "Generated server url" }
   ],
   "paths": {
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["auth-controller"],
+        "operationId": "logout",
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/api/version": {
       "get": {
         "tags": ["version-controller"],
@@ -54,6 +65,22 @@
           }
         }
       }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["auth-controller"],
+        "operationId": "currentUser",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/CurrentUserResponse" }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -79,6 +106,19 @@
           "installed": { "type": "boolean" },
           "githubAvailable": { "type": "boolean" },
           "appSlug": { "type": "string" }
+        }
+      },
+      "CurrentUserResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "login": { "type": "string" },
+          "avatarUrl": { "type": "string" },
+          "email": { "type": "string" },
+          "role": {
+            "type": "string",
+            "enum": ["SUPER_ADMIN", "TEAM_ADMIN", "USER"]
+          }
         }
       }
     }

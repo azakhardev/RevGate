@@ -15,7 +15,8 @@ public class RequestLoggingConfig {
         filter.setIncludeHeaders(true);
         // Hides header secrets (JWT tokens, cookies) from logs
         filter.setHeaderPredicate(header -> !header.equalsIgnoreCase("authorization")
-                && !header.equalsIgnoreCase("cookie"));
+                && !header.equalsIgnoreCase("cookie")
+                && !header.equalsIgnoreCase("x-xsrf-token"));
         filter.setIncludePayload(true);
         filter.setMaxPayloadLength(1000);
         return filter;
