@@ -1,5 +1,11 @@
 server:
   port: ${CORE_PORT:8080}
+  forward-headers-strategy: native # Correct https URLs behind a reverse proxy on a private network
+  servlet:
+    session:
+      timeout: 10m # Only holds the OAuth state while the user is on GitHub
+      cookie:
+        same-site: lax
 
 spring:
   application:
@@ -29,6 +35,11 @@ spring:
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  auth:
+    jwt-secret: ${JWT_SECRET:}
+    session-ttl: 8h
+    web-url: ${WEB_URL:http://localhost:5173}
+    initial-super-admins: ${INITIAL_SUPER_ADMINS:}
   github:
     app-id: ${GITHUB_APP_ID:}
     app-slug: ${GITHUB_APP_SLUG:}

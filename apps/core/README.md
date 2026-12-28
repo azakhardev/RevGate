@@ -24,6 +24,20 @@ GitHub login and pull request reviews require your own GitHub App. Register it b
 
 `GITHUB_PRIVATE_KEY_PATH` is the path to the `.pem` on your machine in both files. Docker Compose mounts that file read-only into the container.
 
+### Login
+
+| Variable               | Purpose                                                                            |
+| :--------------------- | :--------------------------------------------------------------------------------- |
+| `JWT_SECRET`           | Signs session cookies (min. 32 characters). If empty, sessions end on every restart |
+| `WEB_URL`              | Web app address users return to after login                                        |
+| `INITIAL_SUPER_ADMINS` | GitHub IDs or logins that become `SUPER_ADMIN` on first login                      |
+
+- Start: `GET /oauth2/authorization/github`. Current user: `GET /api/auth/me`. Logout on all devices: `POST /api/auth/logout`.
+- `POST`, `PUT`, `PATCH` and `DELETE` requests must send the `XSRF-TOKEN` cookie value in the `X-XSRF-TOKEN` header.
+- Errors have the form `{"code": "...", "message": "..."}`; the codes are listed in `exceptions/ErrorCode.java`.
+
+See [ADR 006](../../docs/decisions/006-cookie-session-authentication.md) for the design.
+
 ## Getting Started
 
 ```bash

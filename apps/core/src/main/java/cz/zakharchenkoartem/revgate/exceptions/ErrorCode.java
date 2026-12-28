@@ -1,0 +1,28 @@
+package cz.zakharchenkoartem.revgate.exceptions;
+
+import org.springframework.http.HttpStatus;
+
+/** Stable codes the web app maps to translated messages. */
+public enum ErrorCode {
+
+    UNAUTHENTICATED(HttpStatus.UNAUTHORIZED, "Login is required"),
+    ACCOUNT_DISABLED(HttpStatus.FORBIDDEN, "This account has been disabled"),
+    ACCESS_DENIED(HttpStatus.FORBIDDEN, "You do not have permission to do this"),
+    LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "GitHub login failed");
+
+    private final HttpStatus status;
+    private final String message;
+
+    ErrorCode(HttpStatus status, String message) {
+        this.status = status;
+        this.message = message;
+    }
+
+    public HttpStatus status() {
+        return status;
+    }
+
+    public String message() {
+        return message;
+    }
+}

@@ -31,6 +31,7 @@ RevGate persists authenticated GitHub users in PostgreSQL and enforces role-base
 | `state`         | `VARCHAR`            | `ACTIVE` (default) or `DISABLED` (`DISABLED` blocks login and API access with `403 Forbidden`; extensible later, e.g., `PENDING`) |
 | `created_at`    | `TIMESTAMPTZ`        | First login                                                                                                                       |
 | `last_login_at` | `TIMESTAMPTZ`        | Updated on every successful OAuth login                                                                                           |
+| `session_version`| `INTEGER`            | Increased on logout, which invalidates all earlier session cookies (default: `0`)                                                 |
 
 ### Roles Overview
 
@@ -46,6 +47,8 @@ RevGate persists authenticated GitHub users in PostgreSQL and enforces role-base
 | :--------------------- | :---------------------------------------------- | :--------------------------------------------------------------------------------------- |
 | `INITIAL_SUPER_ADMINS` | Comma-separated GitHub usernames or numeric IDs | Automatically assigns `SUPER_ADMIN` on the user's first login; all others receive `USER` |
 
+- **Prefer IDs:** a GitHub login can be renamed and then taken by someone else; the numeric ID never changes. Find it at `https://api.github.com/users/<login>`. A digits-only entry is always treated as an ID.
+- **First login only:** changing the variable later does not affect existing users.
 - **Safety rule:** An admin cannot demote or set their own `state` to `DISABLED` if it would leave the instance without any `ACTIVE` `SUPER_ADMIN`.
 
 ## Key Runtime Rules

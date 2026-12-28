@@ -11,9 +11,9 @@ React + TypeScript frontend (Vite) for managing GitHub repositories, AI review c
 
 All variables are optional, public, and applied at build time.
 
-| Variable        | Default                 | Purpose                                             |
-| :-------------- | :---------------------- | :-------------------------------------------------- |
-| `VITE_API_URL`  | `http://localhost:8080` | URL of the core API                                 |
+| 1               | Variable                | Default                                               | Purpose |
+| :-------------- | :---------------------- | :---------------------------------------------------- | ------- |
+| `VITE_API_URL`  | `http://localhost:8080` | URL of the core API                                   |
 | `VITE_APP_NAME` | `RevGate`               | Service name on the login page and in the browser tab |
 
 ## Getting Started
