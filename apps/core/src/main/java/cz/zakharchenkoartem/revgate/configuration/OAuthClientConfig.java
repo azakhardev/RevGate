@@ -2,22 +2,19 @@ package cz.zakharchenkoartem.revgate.configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizedClientRepository;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.util.StringUtils;
 
 import cz.zakharchenkoartem.revgate.configuration.properties.GitHubAppProperties;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 @Configuration
 public class OAuthClientConfig {
 
-    private static final String GITHUB = "github";
+    public static final String GITHUB = "github";
 
     // Not configured through spring.security.oauth2.*, because core must start without credentials
     @Bean
@@ -27,26 +24,10 @@ public class OAuthClientConfig {
         return registrationId -> GITHUB.equals(registrationId) ? github : null;
     }
 
-    // Discards the user's GitHub token after login; the default would keep it in memory
+    // Keeps the user's GitHub token in the short-lived OAuth session until OAuthLoginHandler stores it
     @Bean
     public OAuth2AuthorizedClientRepository authorizedClientRepository() {
-        return new OAuth2AuthorizedClientRepository() {
-            @Override
-            public <T extends OAuth2AuthorizedClient> T loadAuthorizedClient(String clientRegistrationId,
-                    Authentication principal, HttpServletRequest request) {
-                return null;
-            }
-
-            @Override
-            public void saveAuthorizedClient(OAuth2AuthorizedClient authorizedClient, Authentication principal,
-                    HttpServletRequest request, HttpServletResponse response) {
-            }
-
-            @Override
-            public void removeAuthorizedClient(String clientRegistrationId, Authentication principal,
-                    HttpServletRequest request, HttpServletResponse response) {
-            }
-        };
+        return new HttpSessionOAuth2AuthorizedClientRepository();
     }
 
     private static ClientRegistration githubRegistration(GitHubAppProperties properties) {

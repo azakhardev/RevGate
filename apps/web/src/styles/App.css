@@ -4,7 +4,13 @@
 @import "tailwindcss";
 
 @config "@artemdev04/design-system/tailwind.preset";
-@source "@artemdev04/design-system/dist";
+@source "../../node_modules/@artemdev04/design-system/dist";
 
 @theme {
+}
+
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }

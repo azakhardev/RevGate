@@ -1,6 +1,9 @@
 server:
   port: ${CORE_PORT:8080}
-  forward-headers-strategy: native # Correct https URLs behind a reverse proxy on a private network
+  request:
+    header:
+      forwarded:
+        strategy: web-server # Correct https URLs behind a reverse proxy on a private network
   servlet:
     session:
       timeout: 10m # Only holds the OAuth state while the user is on GitHub

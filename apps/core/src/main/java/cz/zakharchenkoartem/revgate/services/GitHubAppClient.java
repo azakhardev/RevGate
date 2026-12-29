@@ -1,37 +1,21 @@
 package cz.zakharchenkoartem.revgate.services;
 
-import java.net.http.HttpClient;
-import java.time.Duration;
 import java.util.List;
 
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import cz.zakharchenkoartem.revgate.configuration.properties.GitHubAppProperties;
-
 /** GitHub API calls made as the app itself, authenticated with the app JWT. */
 @Component
 public class GitHubAppClient {
 
-    private static final Duration TIMEOUT = Duration.ofSeconds(5);
-
     private final RestClient restClient;
 
-    public GitHubAppClient(GitHubAppProperties properties) {
-        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(
-                HttpClient.newBuilder().connectTimeout(TIMEOUT).build());
-        requestFactory.setReadTimeout(TIMEOUT);
-        this.restClient = RestClient.builder()
-                .baseUrl(properties.apiUrl())
-                .requestFactory(requestFactory)
-                .defaultHeader(HttpHeaders.ACCEPT, "application/vnd.github+json")
-                .defaultHeader(HttpHeaders.USER_AGENT, "RevGate")
-                .build();
+    public GitHubAppClient(RestClient gitHubRestClient) {
+        this.restClient = gitHubRestClient;
     }
 
     public App getApp(String jwt) {

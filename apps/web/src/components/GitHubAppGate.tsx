@@ -1,41 +1,11 @@
 import type { ReactNode } from "react";
-import {
-  Button,
-  EmptyState,
-  EmptyStateActions,
-  EmptyStateDescription,
-  EmptyStateIcon,
-  EmptyStateTitle,
-  Icon,
-} from "@artemdev04/design-system";
-import {
-  CloudOff,
-  PackagePlus,
-  ServerOff,
-  Settings,
-  type LucideIcon,
-} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useGitHubAppStatus } from "@/api/generated";
 import type { GitHubAppStatusResponse } from "@/api/model";
+import { GitHubAppProblem, type Problem } from "@/components/GitHubAppProblem";
 import { PageLoader } from "@/components/PageLoader";
 
-const SETUP_GUIDE_URL =
-  "https://github.com/azakhardev/RevGate/blob/main/docs/github-app-setup.md";
 const RECHECK_INTERVAL_MS = 15_000;
-
-type Problem =
-  | "coreUnavailable"
-  | "githubUnavailable"
-  | "notConfigured"
-  | "notInstalled";
-
-const PROBLEM_ICONS: Record<Problem, LucideIcon> = {
-  coreUnavailable: ServerOff,
-  githubUnavailable: CloudOff,
-  notConfigured: Settings,
-  notInstalled: PackagePlus,
-};
 
 // Order matters: `configured` is only verified when GitHub is available
 function findProblem(status: GitHubAppStatusResponse): Problem | null {
@@ -67,31 +37,7 @@ export function GitHubAppGate({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center">
-      <EmptyState role="alert">
-        <EmptyStateIcon className="bg-warning-surface text-warning-text ring-warning-surface/50">
-          <Icon as={PROBLEM_ICONS[problem]} color="inherit" size="lg" />
-        </EmptyStateIcon>
-        <EmptyStateTitle>{t(`githubApp.${problem}.title`)}</EmptyStateTitle>
-        <EmptyStateDescription>
-          {t(`githubApp.${problem}.description`)} {t("githubApp.autoRefresh")}
-        </EmptyStateDescription>
-        <EmptyStateActions>
-          {problem === "notInstalled" && (
-            <Button asChild>
-              <a
-                href={`https://github.com/apps/${data?.appSlug}/installations/new`}
-              >
-                {t("githubApp.install")}
-              </a>
-            </Button>
-          )}
-          <Button asChild variant="outline">
-            <a href={SETUP_GUIDE_URL} target="_blank" rel="noreferrer">
-              {t("githubApp.setupGuide")}
-            </a>
-          </Button>
-        </EmptyStateActions>
-      </EmptyState>
+      <GitHubAppProblem problem={problem} appSlug={data?.appSlug} />
     </div>
   );
 }

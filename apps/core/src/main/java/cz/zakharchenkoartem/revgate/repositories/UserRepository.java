@@ -12,10 +12,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByGithubId(Long githubId);
 
-    /** Invalidates all session cookies of the user; does nothing if the given version is outdated. */
+    /**
+     * Invalidates all session cookies of the user; returns 0 if the given version
+     * is outdated.
+     */
     @Modifying
     @Query("""
             update User u set u.sessionVersion = u.sessionVersion + 1
             where u.id = :userId and u.sessionVersion = :currentVersion""")
-    void endSessions(Long userId, int currentVersion);
+    int endSessions(Long userId, int currentVersion);
 }

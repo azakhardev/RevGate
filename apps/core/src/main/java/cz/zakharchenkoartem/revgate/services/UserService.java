@@ -9,6 +9,7 @@ import cz.zakharchenkoartem.revgate.configuration.properties.AuthProperties;
 import cz.zakharchenkoartem.revgate.exceptions.AccountDisabledException;
 import cz.zakharchenkoartem.revgate.models.User;
 import cz.zakharchenkoartem.revgate.models.UserRole;
+import cz.zakharchenkoartem.revgate.repositories.GitHubTokenRepository;
 import cz.zakharchenkoartem.revgate.repositories.UserRepository;
 
 @Service
@@ -17,10 +18,13 @@ public class UserService {
     private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository userRepository;
+    private final GitHubTokenRepository tokenRepository;
     private final AuthProperties properties;
 
-    public UserService(UserRepository userRepository, AuthProperties properties) {
+    public UserService(UserRepository userRepository, GitHubTokenRepository tokenRepository,
+            AuthProperties properties) {
         this.userRepository = userRepository;
+        this.tokenRepository = tokenRepository;
         this.properties = properties;
     }
 
@@ -38,10 +42,12 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    /** Logs the user out on all devices. */
+    /** Logs the user out on all devices and deletes the GitHub token. */
     @Transactional
     public void endSessions(Long userId, int sessionVersion) {
-        userRepository.endSessions(userId, sessionVersion);
+        if (userRepository.endSessions(userId, sessionVersion) > 0) {
+            tokenRepository.deleteById(userId);
+        }
     }
 
     private UserRole initialRole(Long githubId, String login) {

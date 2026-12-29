@@ -3,7 +3,7 @@
   "info": {
     "title": "RevGate Core API",
     "description": "Protected endpoints use the login cookie of this browser. [Log in with GitHub](/oauth2/authorization/github), then return to this page.\n\nThis only works in the Swagger UI served by core, not in the copy on GitHub Pages.",
-    "version": "v0"
+    "version": "0.2.0"
   },
   "servers": [
     { "url": "http://localhost:8080", "description": "Generated server url" }
@@ -26,6 +26,24 @@
             "content": {
               "*/*": {
                 "schema": { "$ref": "#/components/schemas/VersionResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/github/repos": {
+      "get": {
+        "tags": ["git-hub-repository-controller"],
+        "operationId": "gitHubRepositories",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubRepositoriesResponse"
+                }
               }
             }
           }
@@ -90,6 +108,30 @@
         "properties": {
           "version": { "type": "string" },
           "service": { "type": "string" }
+        }
+      },
+      "GitHubRepositoriesResponse": {
+        "type": "object",
+        "properties": {
+          "installationStatus": {
+            "type": "string",
+            "enum": ["INSTALLED", "GITHUB_APP_NOT_INSTALLED"]
+          },
+          "repositories": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GitHubRepositoryResponse" }
+          }
+        }
+      },
+      "GitHubRepositoryResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "owner": { "type": "string" },
+          "name": { "type": "string" },
+          "visibility": { "type": "string" },
+          "defaultBranch": { "type": "string" },
+          "url": { "type": "string" }
         }
       },
       "HealthResponse": {
