@@ -2,8 +2,9 @@ import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import "@/styles/App.css";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppLayout } from "@/layouts/AppLayout";
-import { HomePage } from "@/pages/home/HomePage";
+import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { LoginPage } from "@/pages/login/LoginPage";
+import { RepositoriesPage } from "@/pages/repositories/RepositoriesPage";
 
 export function App() {
   return (
@@ -13,7 +14,9 @@ export function App() {
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<LoginPage />} />
           <Route element={<RequireAuth />}>
-            <Route path="/dashboard" element={<HomePage />} />
+            <Route element={<DashboardLayout />}>
+              <Route path="/dashboard" element={<RepositoriesPage />} />
+            </Route>
           </Route>
         </Route>
       </Routes>

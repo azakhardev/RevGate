@@ -2,11 +2,25 @@
   "common": {
     "tryAgain": "Try again"
   },
+  "layout": {
+    "navigation": "Main navigation",
+    "toggleSidebar": "Toggle sidebar",
+    "userMenu": "Account menu of {{login}}",
+    "language": "Language",
+    "theme": {
+      "light": "Switch to light theme",
+      "dark": "Switch to dark theme"
+    }
+  },
+  "roles": {
+    "SUPER_ADMIN": "Super admin",
+    "TEAM_ADMIN": "Team admin",
+    "USER": "User"
+  },
   "auth": {
     "checking": "Checking your session",
     "description": "Automated LLM-powered pull request reviews for your GitHub repositories. Sign in to continue.",
     "loginWithGitHub": "Login with GitHub",
-    "loggedInAs": "Logged in as {{login}} ({{role}})",
     "logout": "Log out"
   },
   "errors": {
@@ -14,6 +28,8 @@
     "ACCOUNT_DISABLED": "Your account has been disabled. Contact your RevGate administrator.",
     "ACCESS_DENIED": "You do not have permission to do this.",
     "LOGIN_FAILED": "GitHub login failed or was cancelled. Please try again.",
+    "GITHUB_AUTHORIZATION_REQUIRED": "RevGate no longer has access to your GitHub account. Log in with GitHub again to continue.",
+    "GITHUB_UNAVAILABLE": "GitHub could not be reached. Please try again later.",
     "UNKNOWN": "Something went wrong. Please try again."
   },
   "githubApp": {
@@ -36,6 +52,26 @@
     "notInstalled": {
       "title": "GitHub App is not installed",
       "description": "The app is configured correctly, but it is not installed on any account yet. Install it and select the repositories to review."
+    }
+  },
+  "repositories": {
+    "title": "Repositories",
+    "description": "Repositories where the GitHub App is installed and that you can access on GitHub.",
+    "loading": "Loading repositories",
+    "search": "Search repositories",
+    "clearSearch": "Clear search",
+    "noMatch": "No repositories match your search.",
+    "name": "Repository",
+    "visibility": "Visibility",
+    "defaultBranch": "Default branch",
+    "visibilities": {
+      "public": "Public",
+      "private": "Private",
+      "internal": "Internal"
+    },
+    "empty": {
+      "title": "No accessible repositories found",
+      "description": "The GitHub App is installed, but not on any repository you can access. Ask your GitHub administrator to add your repositories to the app, or to give you access to them."
     }
   }
 }
