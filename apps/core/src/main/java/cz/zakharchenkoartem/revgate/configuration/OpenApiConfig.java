@@ -1,5 +1,7 @@
 package cz.zakharchenkoartem.revgate.configuration;
 
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,10 +18,12 @@ public class OpenApiConfig {
             This only works in the Swagger UI served by core, not in the copy on GitHub Pages.""";
 
     @Bean
-    public OpenAPI openApi() {
+    public OpenAPI openApi(ObjectProvider<BuildProperties> buildProperties) {
+        // Missing when started directly from an IDE, see VersionController
+        BuildProperties build = buildProperties.getIfAvailable();
         return new OpenAPI().info(new Info()
                 .title("RevGate Core API")
-                .version("v0")
+                .version(build != null ? build.getVersion() : "dev")
                 .description(DESCRIPTION));
     }
 }
