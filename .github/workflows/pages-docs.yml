@@ -1,11 +1,7 @@
 name: Deploy API Docs to GitHub Pages
 
+# Started by version-bump.yml after a core version bump, or manually from the Actions tab
 on:
-  push:
-    branches: [main]
-    paths:
-      - "docs/openapi.json"
-      - ".github/workflows/pages-docs.yml"
   workflow_dispatch:
 
 permissions:
