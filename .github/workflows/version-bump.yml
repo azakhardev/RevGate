@@ -38,12 +38,9 @@ jobs:
         run: |
           CHANGED=false
 
-          # Helper: returns "minor" if any commit touching the path contains "feat", else "patch"
+          # Helper: returns "minor" if any merged commit touching the path is a "feat", else "patch"
           get_bump_type() {
-            local path=$1
-            local log
-            log=$(git log -n 1 --format="%s" -- "$path")
-            if echo "$log" | grep -qiE "^feat(\(.*\))?!?:|feat"; then
+            if git log --format="%s" HEAD~1..HEAD -- "$1" | grep -qE '^feat(\(.*\))?!?:'; then
               echo "minor"
             else
               echo "patch"
