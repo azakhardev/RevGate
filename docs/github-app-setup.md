@@ -79,4 +79,13 @@ The dashboard replaces its content with the first matching message:
 | `configured: false`      | GitHub App is not configured | Setup guide                             |
 | `installed: false`       | GitHub App is not installed  | Install link for `appSlug`, setup guide |
 
-_(Planned in `E1-3`: when the app is installed but the logged-in user has no access to those repositories, show "No accessible repositories found".)_
+After login, `GET /api/github/repos` lists the repositories where the app is installed and that the user can access:
+
+| Response                                       | Meaning                                                            |
+| :--------------------------------------------- | :----------------------------------------------------------------- |
+| `installationStatus: GITHUB_APP_NOT_INSTALLED` | The app is not installed on any account                            |
+| `installationStatus: INSTALLED`, empty list    | The app is installed, but not on a repository this user can access |
+| `403 GITHUB_AUTHORIZATION_REQUIRED`            | The user has to log in with GitHub again                           |
+| `502 GITHUB_UNAVAILABLE`                       | GitHub could not be reached                                        |
+
+See [`authentication.md`](authentication.md) for the whole flow.

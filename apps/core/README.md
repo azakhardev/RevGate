@@ -28,15 +28,16 @@ GitHub login and pull request reviews require your own GitHub App. Register it b
 
 | Variable               | Purpose                                                                            |
 | :--------------------- | :--------------------------------------------------------------------------------- |
-| `JWT_SECRET`           | Signs session cookies (min. 32 characters). If empty, sessions end on every restart |
+| `JWT_SECRET`           | Signs session cookies and encrypts stored GitHub tokens (min. 32 characters). If empty, sessions end on every restart |
 | `WEB_URL`              | Web app address users return to after login                                        |
 | `INITIAL_SUPER_ADMINS` | GitHub IDs or logins that become `SUPER_ADMIN` on first login                      |
 
 - Start: `GET /oauth2/authorization/github`. Current user: `GET /api/auth/me`. Logout on all devices: `POST /api/auth/logout`.
+- Repositories of the current user: `GET /api/github/repos`.
 - `POST`, `PUT`, `PATCH` and `DELETE` requests must send the `XSRF-TOKEN` cookie value in the `X-XSRF-TOKEN` header.
 - Errors have the form `{"code": "...", "message": "..."}`; the codes are listed in `exceptions/ErrorCode.java`.
 
-See [ADR 006](../../docs/decisions/006-cookie-session-authentication.md) for the design.
+See [`docs/authentication.md`](../../docs/authentication.md) for sequence diagrams of the whole flow and [ADR 006](../../docs/decisions/006-cookie-session-authentication.md) and [ADR 007](../../docs/decisions/007-encrypted-github-user-tokens.md) for the design.
 
 ## Getting Started
 

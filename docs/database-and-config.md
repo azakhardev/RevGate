@@ -20,18 +20,29 @@ RevGate persists authenticated GitHub users in PostgreSQL and enforces role-base
 
 ### `users` Table Fields (Core MVP)
 
-| Column          | Type                 | Notes                                                                                                                             |
-| :-------------- | :------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
-| `id`            | `BIGINT` (identity)  | Primary key                                                                                                                       |
-| `github_id`     | `BIGINT` (unique)    | Immutable GitHub user ID                                                                                                          |
-| `login`         | `VARCHAR`            | GitHub username (updated on login)                                                                                                |
-| `avatar_url`    | `VARCHAR`            | GitHub avatar URL (updated on login)                                                                                              |
-| `email`         | `VARCHAR` (nullable) | User email if available                                                                                                           |
-| `role`          | `VARCHAR`            | `SUPER_ADMIN`, `TEAM_ADMIN`, or `USER` (default: `USER`)                                                                          |
-| `state`         | `VARCHAR`            | `ACTIVE` (default) or `DISABLED` (`DISABLED` blocks login and API access with `403 Forbidden`; extensible later, e.g., `PENDING`) |
-| `created_at`    | `TIMESTAMPTZ`        | First login                                                                                                                       |
-| `last_login_at` | `TIMESTAMPTZ`        | Updated on every successful OAuth login                                                                                           |
-| `session_version`| `INTEGER`            | Increased on logout, which invalidates all earlier session cookies (default: `0`)                                                 |
+| Column            | Type                 | Notes                                                                                                                             |
+| :---------------- | :------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
+| `id`              | `BIGINT` (identity)  | Primary key                                                                                                                       |
+| `github_id`       | `BIGINT` (unique)    | Immutable GitHub user ID                                                                                                          |
+| `login`           | `VARCHAR`            | GitHub username (updated on login)                                                                                                |
+| `avatar_url`      | `VARCHAR`            | GitHub avatar URL (updated on login)                                                                                              |
+| `email`           | `VARCHAR` (nullable) | User email if available                                                                                                           |
+| `role`            | `VARCHAR`            | `SUPER_ADMIN`, `TEAM_ADMIN`, or `USER` (default: `USER`)                                                                          |
+| `state`           | `VARCHAR`            | `ACTIVE` (default) or `DISABLED` (`DISABLED` blocks login and API access with `403 Forbidden`; extensible later, e.g., `PENDING`) |
+| `created_at`      | `TIMESTAMPTZ`        | First login                                                                                                                       |
+| `last_login_at`   | `TIMESTAMPTZ`        | Updated on every successful OAuth login                                                                                           |
+| `session_version` | `INTEGER`            | Increased on logout, which invalidates all earlier session cookies (default: `0`)                                                 |
+
+### `github_tokens` Table Fields
+
+One row per logged-in user, deleted on logout. Token values are encrypted by `core` (see [ADR 007](decisions/007-encrypted-github-user-tokens.md)).
+
+| Column                    | Type                     | Notes                                                           |
+| :------------------------ | :----------------------- | :-------------------------------------------------------------- |
+| `user_id`                 | `BIGINT`                 | Primary key, references `users`; deleted together with the user |
+| `access_token`            | `TEXT`                   | Encrypted GitHub access token                                   |
+| `access_token_expires_at` | `TIMESTAMPTZ` (nullable) | `NULL` when the GitHub App issues tokens that do not expire     |
+| `refresh_token`           | `TEXT` (nullable)        | Encrypted; replaced on every refresh                            |
 
 ### Roles Overview
 
@@ -54,5 +65,6 @@ RevGate persists authenticated GitHub users in PostgreSQL and enforces role-base
 ## Key Runtime Rules
 
 - Flyway owns the schema (`apps/core/src/main/resources/db/migration`) and applies new migrations when `core` starts. Never edit a merged migration; add a new version instead.
+- Store GitHub user tokens only encrypted, through `GitHubTokenService`.
 - Never store raw GitHub installation tokens persistently; mint 1-hour JIT tokens on demand in `apps/core`.
 - Default local/Docker database name is `rev_gate`.

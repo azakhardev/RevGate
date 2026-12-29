@@ -32,6 +32,24 @@
         }
       }
     },
+    "/api/github/repos": {
+      "get": {
+        "tags": ["git-hub-repository-controller"],
+        "operationId": "gitHubRepositories",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubRepositoriesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "tags": ["health-controller"],
@@ -90,6 +108,30 @@
         "properties": {
           "version": { "type": "string" },
           "service": { "type": "string" }
+        }
+      },
+      "GitHubRepositoriesResponse": {
+        "type": "object",
+        "properties": {
+          "installationStatus": {
+            "type": "string",
+            "enum": ["INSTALLED", "GITHUB_APP_NOT_INSTALLED"]
+          },
+          "repositories": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GitHubRepositoryResponse" }
+          }
+        }
+      },
+      "GitHubRepositoryResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "owner": { "type": "string" },
+          "name": { "type": "string" },
+          "visibility": { "type": "string" },
+          "defaultBranch": { "type": "string" },
+          "url": { "type": "string" }
         }
       },
       "HealthResponse": {
