@@ -3,7 +3,7 @@
   "info": {
     "title": "RevGate Core API",
     "description": "Protected endpoints use the login cookie of this browser. [Log in with GitHub](/oauth2/authorization/github), then return to this page.\n\nThis only works in the Swagger UI served by core, not in the copy on GitHub Pages.",
-    "version": "0.3.1"
+    "version": "0.4.0"
   },
   "servers": [
     { "url": "http://localhost:8080", "description": "Generated server url" }
