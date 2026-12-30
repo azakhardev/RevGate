@@ -18,7 +18,7 @@ RevGate is an open-source, self-hosted monorepo platform for automated LLM-power
 
 ## Common Commands
 
-- **Web:** `cd apps/web && npm install && npm run dev` | Build: `npm run build`.
+- **Web:** `cd apps/web && npm install && npm run dev` | Build: `npm run build` | Test: `npm test`.
 - **Core:** `cd apps/core && ./mvnw spring-boot:run` | Build: `./mvnw clean package -DskipTests`.
 - **Worker:** `cd apps/worker && npm install && npm run dev` | Build: `npm run build`
 - **Infra (Docker):** `docker compose up -d postgres redis`
@@ -37,7 +37,7 @@ RevGate is an open-source, self-hosted monorepo platform for automated LLM-power
 - **What to test (priorities):**
   - `apps/core` (JUnit 5 + Mockito): Services, webhook HMAC verification, RBAC rules, DTO mapping, and validation. Skip trivial getters/records/boilerplate controllers.
   - `apps/worker` (Vitest): DLP sanitization, diff/context building, prompt assembly, two-stage comment filter, and Redis payload parsing. Mock Octokit & LLM calls.
-  - `apps/web` (Vitest): Keep minimal — test only critical user flows, form validation, and complex helper functions. Do NOT snapshot-test static UI or design-system primitives.
+  - `apps/web` (Vitest): Keep minimal — test only critical user flows, form validation, and complex helper functions. Mock core with `msw` (`src/test/server.ts`), not the API hooks. Do NOT snapshot-test static UI or design-system primitives.
 - **Style:** Write concise, readable happy-path + key-failure tests. Group related cases with parameterized tests (`@ParameterizedTest` / `it.each`) instead of copy-pasting boilerplate.
 - **Do NOT** generate tests automatically unless explicitly asked in the prompt.
 
