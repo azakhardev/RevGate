@@ -5,8 +5,6 @@ import {
   EmptyStateIcon,
   EmptyStateTitle,
   Icon,
-  Skeleton,
-  Text,
 } from "@artemdev04/design-system";
 import { FolderSearch } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -14,6 +12,8 @@ import { useGitHubAppStatus, useGitHubRepositories } from "@/api/generated";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { GitHubAppProblem } from "@/components/GitHubAppProblem";
 import { GitHubLoginButton } from "@/components/GitHubLoginButton";
+import { ListSkeleton } from "@/components/ListSkeleton";
+import { PageHeader } from "@/components/PageHeader";
 import { RepositoryTable } from "@/pages/repositories/RepositoryTable";
 import { getErrorCode } from "@/utils/apiError";
 
@@ -25,14 +25,10 @@ export function RepositoriesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <Text as="h1" size="xl" weight="bold">
-          {t("repositories.title")}
-        </Text>
-        <Text size="sm" className="text-text-secondary">
-          {t("repositories.description")}
-        </Text>
-      </div>
+      <PageHeader
+        title={t("repositories.title")}
+        description={t("repositories.description")}
+      />
       <Repositories />
     </div>
   );
@@ -52,19 +48,7 @@ function Repositories() {
     },
   });
 
-  if (isPending) {
-    return (
-      <div
-        role="status"
-        aria-label={t("repositories.loading")}
-        className="flex flex-col gap-3"
-      >
-        {[1, 2, 3, 4].map((row) => (
-          <Skeleton key={row} className="h-10 w-full" />
-        ))}
-      </div>
-    );
-  }
+  if (isPending) return <ListSkeleton label={t("repositories.loading")} />;
 
   if (error) {
     const code = getErrorCode(error);

@@ -12,7 +12,10 @@ import cz.zakharchenkoartem.revgate.exceptions.UnauthenticatedException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/** Sends errors from security filters through GlobalExceptionHandler, so all errors look the same. */
+/**
+ * Sends errors from security filters through GlobalExceptionHandler, so all
+ * errors look the same.
+ */
 @Component
 public class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 

@@ -63,7 +63,8 @@ public class SessionCookieService {
     }
 
     /**
-     * Empty when there is no session, it expired, or its signature is invalid. The caller must still
+     * Empty when there is no session, it expired, or its signature is invalid. The
+     * caller must still
      * compare the version with the user's current one.
      */
     public Optional<Session> read(HttpServletRequest request) {

@@ -40,6 +40,7 @@ export function UserMenu() {
       onError: (error) =>
         toast({
           variant: "error",
+          title: t("auth.logoutFailed"),
           description: t(`errors.${getErrorCode(error)}`),
         }),
     },

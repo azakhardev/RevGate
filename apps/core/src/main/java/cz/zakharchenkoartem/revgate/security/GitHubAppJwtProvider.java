@@ -18,7 +18,10 @@ import org.springframework.stereotype.Component;
 import cz.zakharchenkoartem.revgate.configuration.properties.GitHubAppProperties;
 import io.jsonwebtoken.Jwts;
 
-/** Signs the short-lived JWT that authenticates RevGate as the GitHub App itself. */
+/**
+ * Signs the short-lived JWT that authenticates RevGate as the GitHub App
+ * itself.
+ */
 @Component
 public class GitHubAppJwtProvider {
 
@@ -31,7 +34,9 @@ public class GitHubAppJwtProvider {
         this.properties = properties;
     }
 
-    /** @throws GeneralSecurityException if the file is not a valid RSA private key */
+    /**
+     * @throws GeneralSecurityException if the file is not a valid RSA private key
+     */
     public String createJwt() throws IOException, GeneralSecurityException {
         PrivateKey key = parseKey(Files.readString(Path.of(properties.privateKeyPath())));
         Instant now = Instant.now();

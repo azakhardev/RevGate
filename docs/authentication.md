@@ -13,13 +13,13 @@ The app identity alone would show every user all repositories. The user identity
 
 ## Credentials
 
-| Credential                  | Stored in                                  | Lifetime                              | Purpose                                 |
-| :-------------------------- | :----------------------------------------- | :------------------------------------ | :-------------------------------------- |
-| `REVGATE_SESSION`           | Browser, `HttpOnly` cookie                 | 8 hours, renewed while active         | Identifies the user to `core`           |
-| `XSRF-TOKEN`                | Browser, cookie readable by the web app    | Browser session                       | Protects requests that change data      |
-| `JSESSIONID`                | Browser cookie; its data is in core memory | Only during login                     | Holds the OAuth `state`, then the token |
-| GitHub access/refresh token | `github_tokens` table, AES-256-GCM         | 8 hours / 6 months, deleted on logout | Calls GitHub as the user                |
-| App JWT                     | Not stored                                 | 5 minutes                             | Calls GitHub as the app                 |
+| Credential                  | Stored in                                  | Lifetime                                                           | Purpose                                 |
+| :-------------------------- | :----------------------------------------- | :----------------------------------------------------------------- | :-------------------------------------- |
+| `REVGATE_SESSION`           | Browser, `HttpOnly` cookie                 | 8 hours, renewed while active                                      | Identifies the user to `core`           |
+| `XSRF-TOKEN`                | Browser, cookie readable by the web app    | Browser session                                                    | Protects requests that change data      |
+| `JSESSIONID`                | Browser cookie; its data is in core memory | Only during login                                                  | Holds the OAuth `state`, then the token |
+| GitHub access/refresh token | `github_tokens` table, AES-256-GCM         | 8 hours / 6 months, deleted on logout or when the user is disabled | Calls GitHub as the user                |
+| App JWT                     | Not stored                                 | 5 minutes                                                          | Calls GitHub as the app                 |
 
 GitHub tokens are never sent to the browser. Their encryption key is derived from `JWT_SECRET`; if it changes, all users have to log in again.
 
@@ -130,6 +130,35 @@ sequenceDiagram
 
 Increasing `session_version` invalidates every earlier cookie, so logout applies to all devices. An outdated cookie changes nothing in the database.
 
+## User Administration
+
+Only a `SUPER_ADMIN` can use these endpoints (`UserController`); everyone else gets `403 ACCESS_DENIED`.
+
+| Endpoint                       | Body                      | Effect                                                                   |
+| :----------------------------- | :------------------------ | :----------------------------------------------------------------------- |
+| `GET /api/users`               | –                         | Searches, filters, sorts and pages everyone who has logged in            |
+| `PATCH /api/users/{id}/role`   | `{ "role": "USER" }`      | Changes the role; it applies to the user's next request                  |
+| `PATCH /api/users/{id}/status` | `{ "state": "DISABLED" }` | Blocks login and API access, ends all sessions, deletes the GitHub token |
+
+`GET /api/users` query parameters, all optional:
+
+| Parameter   | Values                                        | Default |
+| :---------- | :-------------------------------------------- | :------ |
+| `search`    | Part of the GitHub login, case-insensitive    | –       |
+| `state`     | `ACTIVE`, `DISABLED`                          | Both    |
+| `sort`      | `LOGIN`, `ROLE` (highest first), `LAST_LOGIN` | `LOGIN` |
+| `direction` | `ASC`, `DESC`                                 | `ASC`   |
+| `page`      | Starts at 0                                   | `0`     |
+| `size`      | 1–100                                         | `20`    |
+
+Paged endpoints share one format, `PageResponse`: `items`, `page`, `totalPages`, `totalEntries`.
+
+- **Role is not in the cookie:** `SessionAuthenticationFilter` loads the user on every request anyway to check `state` and `session_version`, so the role is always current at no extra cost.
+- **Web app:** `/admin/users` is shown only to a `SUPER_ADMIN`; `RequireSuperAdmin` redirects everyone else to `/dashboard`. This is only for convenience, the protection is in `core`.
+- **Reactivated users** have to log in again.
+- **Last super admin:** demoting or disabling the only active `SUPER_ADMIN` returns `409 LAST_SUPER_ADMIN`. The active super admins are locked during the check, so two admins cannot demote each other at the same time.
+- **Other errors:** `400 INVALID_REQUEST` (invalid body or parameter), `404 USER_NOT_FOUND`.
+
 ## Where to Look in the Code
 
 | Class                                  | Responsibility                                                              |
@@ -141,6 +170,8 @@ Increasing `session_version` invalidates every earlier cookie, so logout applies
 | `security/SessionCookieService`        | Signs, reads and clears the session cookie                                  |
 | `security/SessionAuthenticationFilter` | Loads the user for each protected request                                   |
 | `security/GitHubAppJwtProvider`        | Signs the app JWT with the private key                                      |
+| `controllers/UserController`           | User administration endpoints, `SUPER_ADMIN` only                           |
+| `services/UserService`                 | Records logins, ends sessions, changes roles and states                     |
 | `services/GitHubTokenService`          | Encrypts, stores and refreshes GitHub tokens                                |
 | `services/GitHubAppClient`             | GitHub API calls as the app                                                 |
 | `services/GitHubUserClient`            | GitHub API calls as the user                                                |

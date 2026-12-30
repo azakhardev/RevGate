@@ -1,9 +1,13 @@
 {
   "common": {
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "clearSearch": "Clear search"
   },
   "layout": {
     "navigation": "Main navigation",
+    "administration": "Administration",
     "toggleSidebar": "Toggle sidebar",
     "userMenu": "Account menu of {{login}}",
     "language": "Language",
@@ -21,13 +25,17 @@
     "checking": "Checking your session",
     "description": "Automated LLM-powered pull request reviews for your GitHub repositories. Sign in to continue.",
     "loginWithGitHub": "Login with GitHub",
-    "logout": "Log out"
+    "logout": "Log out",
+    "logoutFailed": "Could not log out"
   },
   "errors": {
     "UNAUTHENTICATED": "Your session has ended. Please log in again.",
     "ACCOUNT_DISABLED": "Your account has been disabled. Contact your RevGate administrator.",
     "ACCESS_DENIED": "You do not have permission to do this.",
     "LOGIN_FAILED": "GitHub login failed or was cancelled. Please try again.",
+    "INVALID_REQUEST": "The request was not valid. Reload the page and try again.",
+    "USER_NOT_FOUND": "This user no longer exists.",
+    "LAST_SUPER_ADMIN": "At least one active super admin must remain.",
     "GITHUB_AUTHORIZATION_REQUIRED": "RevGate no longer has access to your GitHub account. Log in with GitHub again to continue.",
     "GITHUB_UNAVAILABLE": "GitHub could not be reached. Please try again later.",
     "UNKNOWN": "Something went wrong. Please try again."
@@ -59,7 +67,6 @@
     "description": "Repositories where the GitHub App is installed and that you can access on GitHub.",
     "loading": "Loading repositories",
     "search": "Search repositories",
-    "clearSearch": "Clear search",
     "noMatch": "No repositories match your search.",
     "name": "Repository",
     "visibility": "Visibility",
@@ -72,6 +79,38 @@
     "empty": {
       "title": "No accessible repositories found",
       "description": "The GitHub App is installed, but not on any repository you can access. Ask your GitHub administrator to add your repositories to the app, or to give you access to them."
+    }
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "position": "Page {{page}} of {{totalPages}}"
+  },
+  "users": {
+    "title": "Users",
+    "description": "Everyone who has logged in to this RevGate instance.",
+    "loading": "Loading users",
+    "search": "Search users",
+    "count_one": "{{count}} user",
+    "count_other": "{{count}} users",
+    "login": "User",
+    "role": "Role",
+    "status": "Status",
+    "lastLogin": "Last login",
+    "you": "You",
+    "roleOf": "Role of {{login}}",
+    "activeOf": "{{login}} is active",
+    "changeFailed": "Could not change {{login}}",
+    "allStatuses": "All statuses",
+    "states": {
+      "ACTIVE": "Active",
+      "DISABLED": "Disabled"
+    },
+    "ownAccount": {
+      "title": "Change your own account?",
+      "role": "Your role will change to {{role}} and you will lose access to administration. Only another super admin can change it back.",
+      "disable": "You will be logged out and will not be able to log in again. Only another super admin can reactivate your account."
     }
   }
 }

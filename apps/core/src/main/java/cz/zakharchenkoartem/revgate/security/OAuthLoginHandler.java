@@ -26,7 +26,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-/** Turns a finished GitHub login into a RevGate session and returns the user to the web app. */
+/**
+ * Turns a finished GitHub login into a RevGate session and returns the user to
+ * the web app.
+ */
 @Component
 public class OAuthLoginHandler implements AuthenticationSuccessHandler, AuthenticationFailureHandler {
 
@@ -81,7 +84,8 @@ public class OAuthLoginHandler implements AuthenticationSuccessHandler, Authenti
         OAuth2AccessToken accessToken = client.getAccessToken();
         OAuth2RefreshToken refreshToken = client.getRefreshToken();
         if (refreshToken == null) {
-            // Token expiration is disabled in the GitHub App; Spring then reports a made-up expiry
+            // Token expiration is disabled in the GitHub App; Spring then reports a made-up
+            // expiry
             tokenService.store(user.getId(), accessToken.getTokenValue(), null, null);
         } else {
             tokenService.store(user.getId(), accessToken.getTokenValue(), accessToken.getExpiresAt(),

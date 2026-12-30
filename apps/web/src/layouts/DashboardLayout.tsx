@@ -5,28 +5,27 @@ import {
   SidebarBody,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
   SidebarHeader,
   SidebarItem,
   SidebarTrigger,
   Text,
 } from "@artemdev04/design-system";
-import { FolderGit2, PanelLeft } from "lucide-react";
+import { FolderGit2, PanelLeft, Users, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { ThemeButton } from "@/components/ThemeButton";
 import { UserMenu } from "@/components/UserMenu";
+import { useSession } from "@/hooks/useSession";
 import { APP_NAME } from "@/utils/config";
 import { AppVersion } from "@/components/AppVersion";
-
-const NAVIGATION = [
-  { path: "/dashboard", label: "repositories.title", icon: FolderGit2 },
-] as const;
 
 /** Header and sidebar around all pages for logged-in users. */
 export function DashboardLayout() {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const { data: user } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const closeMobile = () => setMobileOpen(false);
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -43,24 +42,22 @@ export function DashboardLayout() {
             </Text>
           </SidebarHeader>
           <SidebarBody role="navigation" aria-label={t("layout.navigation")}>
-            {NAVIGATION.map(({ path, label, icon }) => (
-              <SidebarItem
-                key={path}
-                asChild
-                title={t(label)}
-                icon={<Icon as={icon} size="sm" color="inherit" />}
-                isActive={pathname === path}
-              >
-                <Link
-                  to={path}
-                  aria-current={pathname === path ? "page" : undefined}
-                  aria-label={t(label)}
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {t(label)}
-                </Link>
-              </SidebarItem>
-            ))}
+            <NavigationItem
+              path="/dashboard"
+              label={t("repositories.title")}
+              icon={FolderGit2}
+              onNavigate={closeMobile}
+            />
+            {user?.role === "SUPER_ADMIN" && (
+              <SidebarGroup title={t("layout.administration")} defaultOpen>
+                <NavigationItem
+                  path="/admin/users"
+                  label={t("users.title")}
+                  icon={Users}
+                  onNavigate={closeMobile}
+                />
+              </SidebarGroup>
+            )}
           </SidebarBody>
           {/* On mobile the sidebar is a drawer with its own close button */}
           <SidebarFooter className="max-md:hidden flex-row items-center justify-between">
@@ -97,5 +94,37 @@ export function DashboardLayout() {
         </div>
       </Sidebar>
     </div>
+  );
+}
+
+function NavigationItem({
+  path,
+  label,
+  icon,
+  onNavigate,
+}: {
+  path: string;
+  label: string;
+  icon: LucideIcon;
+  onNavigate: () => void;
+}) {
+  const isActive = useLocation().pathname === path;
+
+  return (
+    <SidebarItem
+      asChild
+      title={label}
+      icon={<Icon as={icon} size="sm" color="inherit" />}
+      isActive={isActive}
+    >
+      <Link
+        to={path}
+        aria-current={isActive ? "page" : undefined}
+        aria-label={label}
+        onClick={onNavigate}
+      >
+        {label}
+      </Link>
+    </SidebarItem>
   );
 }

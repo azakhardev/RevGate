@@ -7,25 +7,12 @@ export const apiClient = axios.create({
   withXSRFToken: true, // Copies the XSRF-TOKEN cookie to the X-XSRF-TOKEN header
 });
 
-// Orval Mutator
+/** Used by the generated API functions, which pass the request and an abort signal in `config`. */
 export const customInstance = <T>(
-  url: string,
+  config: AxiosRequestConfig,
   options?: AxiosRequestConfig,
-): Promise<T> => {
-  const source = axios.CancelToken.source();
-  const promise = apiClient({
-    url,
-    ...options,
-    cancelToken: source.token,
-  }).then(({ data }) => data);
-
-  // @ts-expect-error -- Orval používá .cancel() pro zrušení requestu v React Query
-  promise.cancel = () => {
-    source.cancel("Query was cancelled");
-  };
-
-  return promise;
-};
+): Promise<T> =>
+  apiClient<T>({ ...config, ...options }).then(({ data }) => data);
 
 export type ErrorType<Error> = import("axios").AxiosError<Error>;
 export type BodyType<BodyData> = BodyData;
