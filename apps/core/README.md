@@ -34,6 +34,7 @@ GitHub login and pull request reviews require your own GitHub App. Register it b
 
 - Start: `GET /oauth2/authorization/github`. Current user: `GET /api/auth/me`. Logout on all devices: `POST /api/auth/logout`.
 - Repositories of the current user: `GET /api/github/repos`.
+- User administration (`SUPER_ADMIN` only): `GET /api/users`, `PATCH /api/users/{id}/role`, `PATCH /api/users/{id}/status`.
 - `POST`, `PUT`, `PATCH` and `DELETE` requests must send the `XSRF-TOKEN` cookie value in the `X-XSRF-TOKEN` header.
 - Errors have the form `{"code": "...", "message": "..."}`; the codes are listed in `exceptions/ErrorCode.java`.
 
@@ -67,5 +68,6 @@ src/main/java/cz/zakharchenkoartem/revgate/
 ├── services/         # Business logic layer
 └── Application.java  # Spring Boot entry point
 src/main/resources/
-└── application.yml   # Application configuration
+├── db/migration/     # Flyway migrations
+└── application.yaml  # Application configuration
 ```

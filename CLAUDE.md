@@ -54,6 +54,7 @@ RevGate is an open-source, self-hosted monorepo platform for automated LLM-power
    - **Consequences:** Key trade-offs, pros, and cons.
 2. **Update the affected living doc** in `docs/`:
    - Service boundaries / data flow / Mermaid diagram → `docs/architecture.md`
+   - Login, sessions, GitHub user tokens, or user administration → `docs/authentication.md`
    - Tables, `JSONB` config hierarchy, or RBAC roles → `docs/database-and-config.md`
    - DLP, prompt assembly, LLM adapters, or filtering → `docs/worker-pipeline.md`
    - Research findings, study citations, or thesis rationale → `docs/research-foundations.md`
@@ -66,6 +67,8 @@ RevGate is an open-source, self-hosted monorepo platform for automated LLM-power
 
 - **Single Source of Truth:** `apps/core` generates OpenAPI docs via **Springdoc OpenAPI** (exported to `docs/openapi.json`).
 - **DTO rule (Java):** Controllers must return named Java `record` DTOs (e.g., `HealthResponse`), never raw `Map<String, Object>`/`Map<String, String>`, so generated OpenAPI schemas stay clean.
+- **Pagination (Java):** Paged endpoints return the shared `PageResponse<T>` (`items`, `page`, `totalPages`, `totalEntries`).
+- **Errors (Java):** Throw an `ApiException` subclass with an `ErrorCode`; `GlobalExceptionHandler` builds the response. Every new `ErrorCode` needs a translation in `apps/web/src/i18n/locales/en.json`.
 - **Database & Migrations:** PostgreSQL with **Flyway** (`db/migration/V*__*.sql`) and **Spring Data JPA** (`open-in-view: false`).
 - **Auth & RBAC:** Built-in **Spring Security** (`SecurityFilterChain` + `@EnableMethodSecurity` / `@PreAuthorize`) with stateless JWT (`jjwt`).
 - **Env loading (Spring):** Use native `spring.config.import` in `application.yaml` (`optional:file:../../.env[.properties],optional:file:.env[.properties]`). Do not add `spring-dotenv`.

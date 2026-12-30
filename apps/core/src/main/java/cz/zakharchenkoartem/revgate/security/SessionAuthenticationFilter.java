@@ -19,8 +19,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Authenticates requests from the session cookie. The user is loaded from the database each time,
- * so logging out, disabling an account or changing its role takes effect immediately.
+ * Authenticates requests from the session cookie. The user is loaded from the
+ * database each time,
+ * so logging out, disabling an account or changing its role takes effect
+ * immediately.
  */
 public class SessionAuthenticationFilter extends OncePerRequestFilter {
 
@@ -47,12 +49,12 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         SessionCookieService.Session session = sessionCookieService.read(request).orElse(null);
         User user = session == null ? null : userRepository.findById(session.userId()).orElse(null);
+        if (user != null && user.isDisabled()) {
+            sessionCookieService.clear(response);
+            errorHandler.sendError(request, response, new AccountDisabledException());
+            return;
+        }
         if (user != null && user.getSessionVersion() == session.version()) {
-            if (user.isDisabled()) {
-                sessionCookieService.clear(response);
-                errorHandler.sendError(request, response, new AccountDisabledException());
-                return;
-            }
             if (session.renewable()) {
                 sessionCookieService.issue(response, user);
             }

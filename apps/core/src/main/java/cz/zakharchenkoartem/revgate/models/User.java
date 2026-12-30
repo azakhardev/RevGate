@@ -2,6 +2,8 @@ package cz.zakharchenkoartem.revgate.models;
 
 import java.time.Instant;
 
+import org.hibernate.annotations.DynamicUpdate;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -11,6 +13,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+// Updates only changed columns, so a login cannot restore a role or state an admin has just changed
+@DynamicUpdate
 @Entity
 @Table(name = "users")
 public class User {
@@ -42,7 +46,8 @@ public class User {
 
     private Instant lastLoginAt;
 
-    // Changed only by UserRepository.endSessions, so saving a user cannot restore an old value
+    // Changed only by UserRepository.endSessions, so saving a user cannot restore
+    // an old value
     @Column(nullable = false, updatable = false)
     private int sessionVersion;
 
@@ -64,6 +69,14 @@ public class User {
         this.avatarUrl = avatarUrl;
         this.email = email;
         this.lastLoginAt = Instant.now();
+    }
+
+    public void changeRole(UserRole role) {
+        this.role = role;
+    }
+
+    public void changeState(UserState state) {
+        this.state = state;
     }
 
     public boolean isDisabled() {

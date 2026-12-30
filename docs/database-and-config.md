@@ -31,11 +31,11 @@ RevGate persists authenticated GitHub users in PostgreSQL and enforces role-base
 | `state`           | `VARCHAR`            | `ACTIVE` (default) or `DISABLED` (`DISABLED` blocks login and API access with `403 Forbidden`; extensible later, e.g., `PENDING`) |
 | `created_at`      | `TIMESTAMPTZ`        | First login                                                                                                                       |
 | `last_login_at`   | `TIMESTAMPTZ`        | Updated on every successful OAuth login                                                                                           |
-| `session_version` | `INTEGER`            | Increased on logout, which invalidates all earlier session cookies (default: `0`)                                                 |
+| `session_version` | `INTEGER`            | Increased on logout and when the user is disabled, which invalidates all earlier session cookies (default: `0`)                   |
 
 ### `github_tokens` Table Fields
 
-One row per logged-in user, deleted on logout. Token values are encrypted by `core` (see [ADR 007](decisions/007-encrypted-github-user-tokens.md)).
+One row per logged-in user, deleted on logout and when the user is disabled. Token values are encrypted by `core` (see [ADR 007](decisions/007-encrypted-github-user-tokens.md)).
 
 | Column                    | Type                     | Notes                                                           |
 | :------------------------ | :----------------------- | :-------------------------------------------------------------- |
@@ -60,7 +60,7 @@ One row per logged-in user, deleted on logout. Token values are encrypted by `co
 
 - **Prefer IDs:** a GitHub login can be renamed and then taken by someone else; the numeric ID never changes. Find it at `https://api.github.com/users/<login>`. A digits-only entry is always treated as an ID.
 - **First login only:** changing the variable later does not affect existing users.
-- **Safety rule:** An admin cannot demote or set their own `state` to `DISABLED` if it would leave the instance without any `ACTIVE` `SUPER_ADMIN`.
+- **Safety rule:** The last `ACTIVE` `SUPER_ADMIN` cannot be demoted or disabled, by themselves or by anyone else.
 
 ## Key Runtime Rules
 
