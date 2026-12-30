@@ -10,7 +10,7 @@ A living checklist of planned features and settings for **RevGate**, inspired by
 
 ### 1. Repository Management & Triggering
 
-- [ ] **Repository selector** — Browse repositories authorized via the GitHub App.
+- [x] **Repository selector** — Browse repositories authorized via the GitHub App.
 - [ ] **Enable/Disable toggle** — Per-repository checkbox to turn automated code review ON or OFF without modifying target repositories.
 - [ ] **On-demand code review** — Trigger a review manually (e.g., via a PR comment command like `/cr-pls`).
 
@@ -50,7 +50,8 @@ A living checklist of planned features and settings for **RevGate**, inspired by
 - [ ] **GitHub Status Checks** — Report check status (_Success_ vs. _Changes Requested_) based on the configured confidence threshold.
 - [ ] **Rate limiting & Mute toggle** — Cap comments per minute / per PR and allow temporarily muting the bot so it doesn't interrupt human discussions.
 - [ ] **Draft PR pre-review mode** — Option to run lightweight pre-reviews on draft pull requests before marking them ready for human reviewers.
-- [ ] **Superadmin role** — Global role for managing user permissions and organization-wide defaults _(open design question: group via token claims vs. local DB records)_.
+- [ ] **Superadmin role** — Global role for managing user permissions and organization-wide defaults. Roles are stored in PostgreSQL.
+- [ ] **Team admin role** — Configures review rules for the repositories of their own team; other users can only view them.
 
 ### 2. Context & Rules
 
@@ -112,4 +113,4 @@ A living checklist of planned features and settings for **RevGate**, inspired by
 ## Open Design & Architecture Notes
 
 - **Incremental review state:** To avoid re-reading entire PRs and burning tokens on every new commit, persist the `last_reviewed_commit_sha` per PR in PostgreSQL and compare `last_reviewed_commit_sha..head_sha` via the GitHub Compare API on `synchronize` events.
-- **Superadmin / organization grouping:** Decide whether to map roles purely via local PostgreSQL user/team records or derive them dynamically from GitHub OAuth / organization membership tokens.
+- **Team membership:** Decide whether users are assigned to teams manually in RevGate or derived from GitHub organization teams.
