@@ -154,6 +154,7 @@ Only a `SUPER_ADMIN` can use these endpoints (`UserController`); everyone else g
 Paged endpoints share one format, `PageResponse`: `items`, `page`, `totalPages`, `totalEntries`.
 
 - **Role is not in the cookie:** `SessionAuthenticationFilter` loads the user on every request anyway to check `state` and `session_version`, so the role is always current at no extra cost.
+- **Web app:** `/admin/users` is shown only to a `SUPER_ADMIN`; `RequireSuperAdmin` redirects everyone else to `/dashboard`. This is only for convenience, the protection is in `core`.
 - **Reactivated users** have to log in again.
 - **Last super admin:** demoting or disabling the only active `SUPER_ADMIN` returns `409 LAST_SUPER_ADMIN`. The active super admins are locked during the check, so two admins cannot demote each other at the same time.
 - **Other errors:** `400 INVALID_REQUEST` (invalid body or parameter), `404 USER_NOT_FOUND`.
