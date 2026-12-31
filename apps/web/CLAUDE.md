@@ -16,7 +16,7 @@ Frontend-specific rules for the React + TypeScript (Vite) dashboard. Always foll
 ## Core Frontend Patterns
 
 - **Opt-In Repository Dashboard:** Combine `GET /api/github/repos` (accessible repos with GitHub App installed) and `GET /api/repositories` (initialized DB records) by `github_repo_id`. Do not assume every repository returned by GitHub exists in the database.
-- **Config Hierarchy UI:** Clearly distinguish between inherited defaults (_Global_ / _Team Profile_) and local _Repository Overrides_.
+- **Config Hierarchy UI:** Clearly distinguish between inherited defaults (_Global_) and local _Repository Overrides_.
   ¨
 
 ## API Client & Code Generation (Orval v8 + Axios)

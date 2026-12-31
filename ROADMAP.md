@@ -51,10 +51,12 @@ A living checklist of planned features and settings for **RevGate**, inspired by
 - [ ] **Rate limiting & Mute toggle** — Cap comments per minute / per PR and allow temporarily muting the bot so it doesn't interrupt human discussions.
 - [ ] **Draft PR pre-review mode** — Option to run lightweight pre-reviews on draft pull requests before marking them ready for human reviewers.
 - [ ] **Superadmin role** — Global role for managing user permissions and organization-wide defaults. Roles are stored in PostgreSQL.
-- [ ] **Team admin role** — Configures review rules for the repositories of their own team; other users can only view them.
+- [ ] **Team admin role** — Configures review rules for repositories where GitHub gives them `admin` or `maintain`; other users can only view them.
 
 ### 2. Context & Rules
 
+- [ ] **Configuration inheritance** — Optional global defaults with per-repository overrides, and optional strict global rules nobody can bypass.
+- [ ] **Configuration templates** — Saved configurations that prefill the repository form and can be edited before saving; available to the whole organization.
 - [ ] **Knowledge base** — Custom cross-repo instructions, standalone rule lists, and routing to repository markdown files (plus future auto-documentation from rules).
 - [ ] **Context & memory management** — Ability to clear chat/review history or discard previous misleading threads so earlier errors don't bias future reviews.
 - [ ] **Dynamic custom rules** — UI list allowing teams to add, edit, and toggle individual review rules ON/OFF.
@@ -91,7 +93,6 @@ A living checklist of planned features and settings for **RevGate**, inspired by
 - [ ] **Comment customization** — Configurable prefix prepended to bot comments.
 - [ ] **Cost & CO₂ estimation** — Calculate and display estimated LLM API cost and carbon footprint per prompt or per repository.
 - [ ] **Human-in-the-loop rule suggestions** — Detect recurring patterns in human review comments and propose new repository rules for admin approval.
-- [ ] **Configuration inheritance** — Organization-level defaults with per-repository overrides.
 - [ ] **Export / Import configuration** — Serialize and restore repository review profiles as JSON/YAML.
 - [ ] **Repository overview cards** — Display basic health metrics in the dashboard (last build status, open PR count, contributors, last commit date).
 
@@ -105,7 +106,7 @@ A living checklist of planned features and settings for **RevGate**, inspired by
 - [ ] **Merge-blocking security gate** — Hard block on the merge button when critical vulnerabilities are detected.
 - [ ] **One-click agent defaults** — Automated PR fix agents triggered directly from review comments.
 - [ ] **Automated project documentation** — Continuously update living documentation based on PR diffs and business changes.
-- [ ] **Configuration templates** — Reusable presets for common stacks (e.g., Node.js, Java/Spring, Frontend, Backend).
+- [ ] **Built-in template library** — Presets shipped with RevGate for common stacks (e.g., Node.js, Java/Spring, Frontend, Backend).
 - [ ] **Shadow mode (Dry run)** — Generate review comments only inside the dashboard (without posting to GitHub PRs) to safely calibrate new rules.
 
 ---
@@ -113,4 +114,4 @@ A living checklist of planned features and settings for **RevGate**, inspired by
 ## Open Design & Architecture Notes
 
 - **Incremental review state:** To avoid re-reading entire PRs and burning tokens on every new commit, persist the `last_reviewed_commit_sha` per PR in PostgreSQL and compare `last_reviewed_commit_sha..head_sha` via the GitHub Compare API on `synchronize` events.
-- **Team membership:** Decide whether users are assigned to teams manually in RevGate or derived from GitHub organization teams.
+- **Team membership:** RevGate stores no teams; GitHub repository permissions decide who manages a repository (see [ADR 008](docs/decisions/008-github-permissions-instead-of-teams.md)).
