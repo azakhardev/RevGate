@@ -1,6 +1,6 @@
 # 004: Worker Requests GitHub Installation Tokens at Job Start
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-27
 
 **Context:** The planned flow mints a 1-hour GitHub App installation token in `core` before the review job is enqueued. If the token travels in the job payload, it is written to Redis, which uses a persistent volume, although installation tokens must never be stored persistently. A token minted before queueing can also expire while the job waits or is retried.

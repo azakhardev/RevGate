@@ -14,7 +14,7 @@ flowchart TD
 
     subgraph Web ["apps/web — React Dashboard"]
         UI_Dash["Dashboard\n(Join: GH repos ∩ DB repos)"]
-        UI_Config["Configuration & Profiles\n(JSONB, Rules, Tokens)"]
+        UI_Config["Configuration & Templates\n(Global, Repository, Templates)"]
         UI_Stats["Telemetry & Metrics"]
     end
 
@@ -55,12 +55,13 @@ flowchart TD
 
     GH -- "1. PR / Comment Event" --> BE_Webhook
     BE_Webhook -- "2. Active in DB?" --> BE_DB
-    BE_Webhook -- "3. Request JIT token" --> BE_Token
-    BE_Token -. "1h Token" .-> GH
-    BE_Webhook -- "4. Valid Event + Config" --> BE_Dispatch
-    BE_Dispatch -- "5. Enqueue JSON" --> MQ
+    BE_Webhook -- "3. Valid Event + Config" --> BE_Dispatch
+    BE_Dispatch -- "4. Save run" --> BE_DB
+    BE_Dispatch -- "5. Enqueue JSON (no token)" --> MQ
 
     MQ -- "6. Dequeue" --> W_Queue
+    W_Queue -- "7. Request JIT token" --> BE_Token
+    BE_Token -. "1h Token" .-> GH
     W_Queue --> W_Context
     W_Context -. "Diff & .md" .-> GH
     W_Context -. "Optional MCP / Tools" .-> EXT_KB
@@ -79,10 +80,10 @@ flowchart TD
 
 ## Service Responsibilities
 
-- **`apps/web` (React + Vite):** OAuth login, opt-in repository activation (joining `GET /api/github/repos` and `GET /api/repositories` on `github_repo_id`), rule/profile management, and telemetry visualization,
-- **`apps/core` (Java 21 + Spring Boot):** GitHub OAuth & RBAC, HMAC SHA-256 webhook verification, short-lived (1h) GitHub App installation token minting, PostgreSQL persistence, Redis job dispatching, and telemetry ingestion,
+- **`apps/web` (React + Vite):** OAuth login, opt-in repository activation (joining `GET /api/github/repos` and `GET /api/repositories` on `github_repo_id`), configuration and template management, and telemetry visualization,
+- **`apps/core` (Java 21 + Spring Boot):** GitHub OAuth & RBAC, HMAC SHA-256 webhook verification, short-lived (1h) GitHub App installation token minting at the request of `worker` (see [ADR 004](decisions/004-worker-requests-installation-token.md)), PostgreSQL persistence, Redis job dispatching, and telemetry ingestion,
 - **`apps/worker` (Node.js + TypeScript):** Consumes review jobs from Redis, fetches diffs via Octokit, runs local secret sanitization (DLP), executes LLM inference via provider adapters, applies noise/confidence filtering, posts hunk-level inline comments, and reports telemetry back to `core`,
 
 ## Opt-In Repository Model
 
-Repositories are **never** stored in PostgreSQL automatically. A database record is created only when an authorized user explicitly enables review ("Initialize Reviewer") in the dashboard. Users only see the intersection of repositories where the GitHub App is installed and that they have permission to access,
+Repositories are **never** stored in PostgreSQL automatically. A database record is created only when a `SUPER_ADMIN`, or a `TEAM_ADMIN` who manages the repository on GitHub, explicitly enables review in the dashboard (see [ADR 008](decisions/008-github-permissions-instead-of-teams.md)). Users only see the intersection of repositories where the GitHub App is installed and that they have permission to access,
